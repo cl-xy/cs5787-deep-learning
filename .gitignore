@@ -14,4 +14,7 @@ fid_references/
 
 # Generated experiment outputs
 team_runs/
+fid_references/
+requirements-local*
+LOCAL_ENVIRONMENT.md
 outputs_mac/
