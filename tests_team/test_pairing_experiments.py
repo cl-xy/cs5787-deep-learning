@@ -1,20 +1,10 @@
-"""Dependency-free checks of the notebook's experiment design and execution plan."""
-import ast
-import json
-from pathlib import Path
+"""Dependency-free checks of the experiment design and execution plan."""
 import pytest
 
 
 def definitions():
-    nb = json.loads((Path(__file__).parents[1] / 'DiT_Layer_Looping_colab.ipynb').read_text())
-    cells = [c for c in nb['cells'] if c.get('id') == 'pairing-definitions']
-    assert cells, 'Pairing experiment definitions are missing'
-    tree = ast.parse(''.join(cells[0]['source']))
-    ns = {}
-    for node in tree.body:
-        if isinstance(node, ast.FunctionDef) and node.name in {'pairing_schedule', 'pairing_specs'}:
-            exec(compile(ast.Module(body=[node], type_ignores=[]), '<pairing>', 'exec'), ns)
-    return ns
+    from team_pipeline import pairing
+    return {'pairing_schedule': pairing.pairing_schedule, 'pairing_specs': pairing.pairing_specs}
 
 
 def test_before_and_after_preserve_depth_and_repeat_anchor_after_first_pass():

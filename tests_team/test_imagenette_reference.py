@@ -1,9 +1,6 @@
-"""Exercise the notebook's real reference export without downloading Imagenette."""
-import ast
-import hashlib
+"""Exercise the real reference export without downloading Imagenette."""
 import json
 from pathlib import Path
-import warnings
 
 from PIL import Image
 import pytest
@@ -11,18 +8,10 @@ import pytest
 ROOT = Path(__file__).parents[1]
 
 
-def prepare_function():
-    nb = json.loads((ROOT / 'DiT_Layer_Looping_Damped_colab.ipynb').read_text())
-    source = next(''.join(c['source']) for c in nb['cells']
-                  if 'def prepare_imagenette_reference(' in ''.join(c['source']))
-    node = next(n for n in ast.parse(source).body
-                if isinstance(n, ast.FunctionDef) and n.name == 'prepare_imagenette_reference')
-    ns = dict(Path=Path, json=json, hashlib=hashlib, warnings=warnings,
-              validate_pairs=lambda pairs: pairs,
-              IMAGENETTE_CLASSES=[(0, 'n03394916', 'French horn')],
-              write_json=lambda p, v: p.write_text(json.dumps(v)))
-    exec(compile(ast.Module(body=[node], type_ignores=[]), '<notebook>', 'exec'), ns)
-    return ns['prepare_imagenette_reference']
+def prepare_function(monkeypatch):
+    from team_pipeline import imagenette_damped as metrics_damped
+    monkeypatch.setattr(metrics_damped, 'IMAGENETTE_CLASSES', [(0, 'n03394916', 'French horn')])
+    return metrics_damped.prepare_imagenette_reference
 
 
 def dataset(tmp_path, monkeypatch, valid):
@@ -40,7 +29,7 @@ def dataset(tmp_path, monkeypatch, valid):
 
 def test_replaces_unreadable_images_and_reuses_balanced_reference(tmp_path, monkeypatch):
     source = dataset(tmp_path, monkeypatch, valid=3)
-    prepare = prepare_function()
+    prepare = prepare_function(monkeypatch)
     with pytest.warns(UserWarning, match='Skipping unreadable'):
         output, description = prepare(source, tmp_path / 'prepared', [[0, 1]],
                                       images_per_class=3, image_size=8)
@@ -62,5 +51,5 @@ def test_replaces_unreadable_images_and_reuses_balanced_reference(tmp_path, monk
 def test_insufficient_readable_images_does_not_publish_manifest(tmp_path, monkeypatch):
     source = dataset(tmp_path, monkeypatch, valid=1)
     with pytest.warns(UserWarning), pytest.raises(ValueError, match='readable images'):
-        prepare_function()(source, tmp_path / 'prepared', [[0, 1]], images_per_class=3)
+        prepare_function(monkeypatch)(source, tmp_path / 'prepared', [[0, 1]], images_per_class=3)
     assert not list((tmp_path / 'prepared').rglob('reference_manifest.json'))

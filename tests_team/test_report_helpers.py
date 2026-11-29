@@ -15,11 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.fixture
 def reports():
-    notebook = json.loads((ROOT / "DiT_Layer_Looping_GCP.ipynb").read_text())
-    source = "".join(next(c for c in notebook["cells"] if c.get("id") == "report-helpers")["source"])
-    namespace = {}
-    exec(compile(source, "<notebook-report-helpers>", "exec"), namespace)
-    return namespace
+    from team_pipeline import report as module
+    return vars(module)
 
 
 @pytest.fixture

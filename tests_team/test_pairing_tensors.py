@@ -1,9 +1,4 @@
 """Small real-tensor tests; no weights, torchvision or inference downloads."""
-import ast
-from contextlib import contextmanager
-import json
-import math
-from pathlib import Path
 import unittest
 
 try:
@@ -16,16 +11,11 @@ except ImportError:
 
 
 def load_definitions():
-    notebook = json.loads((Path(__file__).parents[1] / 'DiT_Layer_Looping_colab.ipynb').read_text())
-    ns = dict(torch=torch, nn=nn, np=np, pd=pd, math=math, contextmanager=contextmanager)
-    wanted = {'ScheduledBlocks','PairingBlocks','pairing_schedule','pairing_specs',
-              'select_pairing_anchor','pairing_attention_capture'}
-    for cell in notebook['cells']:
-        if cell['cell_type'] != 'code':
-            continue
-        for node in ast.parse(''.join(cell['source'])).body:
-            if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in wanted:
-                exec(compile(ast.Module(body=[node], type_ignores=[]), '<notebook>', 'exec'), ns)
+    from team_pipeline import methods, pairing
+    names = ['PairingBlocks', 'pairing_schedule', 'pairing_specs', 'select_pairing_anchor',
+             'pairing_attention_capture']
+    ns = {name: getattr(pairing, name) for name in names}
+    ns['ScheduledBlocks'] = methods.ScheduledBlocks
     return ns
 
 

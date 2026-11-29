@@ -1,9 +1,9 @@
 """Exercise comparison on real saved tensors, without model downloads."""
-import ast
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest import mock
 try:
     import torch
     import numpy as np
@@ -15,14 +15,13 @@ except ImportError:
 @unittest.skipIf(torch is None,'Requires torch, numpy and pandas')
 class TeamComparisonTests(unittest.TestCase):
     def test_common_baseline_recovery_and_reject_mismatched_design(self):
-        nb=json.loads((Path(__file__).parents[1]/'DiT_Layer_Looping_Damped_colab.ipynb').read_text())
-        ns=dict(Path=Path,json=json,torch=torch,np=np,pd=pd,display=lambda x:None,
-                preprocess_image=lambda x,size:x,write_json=lambda p,v:p.write_text(json.dumps(v)))
-        for c in nb['cells']:
-            if c.get('id') not in {'pairing-definitions','team-comparison-definitions'}: continue
-            for node in ast.parse(''.join(c['source'])).body:
-                if isinstance(node,ast.FunctionDef):
-                    exec(compile(ast.Module(body=[node],type_ignores=[]),'<notebook>','exec'),ns)
+        from team_pipeline import pairing_pruned
+        ns=dict(compare_team_pairings=pairing_pruned.compare_team_pairings,
+                pairing_specs=pairing_pruned.pairing_specs)
+        for name,value in dict(display=lambda x:None,preprocess_image=lambda x,size:x,
+                               write_json=lambda p,v:p.write_text(json.dumps(v))).items():
+            patcher=mock.patch.object(pairing_pruned,name,value)
+            patcher.start(); self.addCleanup(patcher.stop)
         specs=ns['pairing_specs'](10)
         config={'image_size':2,'checkpoint_sha256':'weights','protocol_sha256':'protocol'}
         pairs=[[0,10],[0,11]]
