@@ -3,9 +3,11 @@
 In a notebook cell, after interrupting generation:
 
     from resume_saved_method import resume_method
-    resume_method("test", "member2_loop", namespace=globals())
+    from team_pipeline import experiment
+    resume_method("test", "member2_loop",
+                  namespace={**vars(experiment), "RUN_ARGS": RUN_ARGS})
 
-This helper is separate from the fingerprinted notebook definitions so existing
+This helper is separate from the fingerprinted shared definitions so existing
 run provenance remains verifiable. It never edits the saved manifest or config.
 """
 from datetime import datetime, timezone
@@ -65,7 +67,7 @@ def _save_grid(folder, count):
 def resume_method(split, name, *, namespace, validate_only=False):
     """Continue after the last committed sample, preserving the saved method.
 
-    Pass ``namespace=globals()`` from the original notebook. Its ``load_run``
+    Pass the ``team_pipeline.experiment`` namespace plus ``RUN_ARGS``. Its ``load_run``
     validates the source fingerprint, protocol, weights and runtime first.
     A file with no corresponding CSV row is an uncommitted sample and will be
     regenerated with its original seed. Completed sample files are untouched.
