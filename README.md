@@ -118,6 +118,24 @@ Run the sections in order:
 - **Choosing settings:** use only the validation split. The held-out test takes about 3.2
   hours of sampling for all five methods on Apple MPS.
 
+### Contiguous-window block removal: `DiT_Window_Ablation.ipynb`
+
+Removes 2–3 adjacent blocks at once (no looping) and measures paired LPIPS and both CLIP
+cosines against the intact DiT, with a W=1 reference from the single-block sweep. It
+needs a prepared run that already contains `ablations/sweep/validation` and
+`ablations/profile`. Set `RUN_ROOT` in the notebook, or run
+`python -m team_pipeline.window_ablation --output <RUN_ROOT> --sizes 2 3`.
+
+- **Output:** `<RUN_ROOT>/ablations/window/validation/`, with `analysis/window_metrics.csv`,
+  `window_removal_lpips.{png,pdf}` and `window_removal_clip.{png,pdf}`. Existing
+  `sweep/`, `rules/` and `profile/` folders are not modified.
+- **Window sizes:** every window of each size is run (27 + 26 = 53 variants at depth 28).
+  Add `4` to `WINDOW_SIZES` (or `--sizes 2 3 4`) to include four-block windows. Completed
+  variants are reused on rerun.
+- **Code:** `team_pipeline/window_ablation.py` and `team_pipeline/window_report.py` are
+  deliberately outside the run fingerprint (`provenance.FINGERPRINTED_MODULES`), so adding
+  them does not invalidate prepared runs.
+
 ## Other tools in the repository
 
 The repository also contains a scripted version of the pipeline and a second study.
