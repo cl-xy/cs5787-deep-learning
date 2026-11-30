@@ -1,0 +1,699 @@
+[
+ {
+  "id": "intact",
+  "tier": 1,
+  "group": "intact",
+  "target": null,
+  "removed": [],
+  "anchors": null,
+  "alphas": null,
+  "removal_of": null,
+  "note": ""
+ },
+ {
+  "id": "rm_19_20",
+  "tier": 1,
+  "group": "target",
+  "target": "19_20",
+  "removed": [
+   19,
+   20
+  ],
+  "anchors": null,
+  "alphas": null,
+  "removal_of": null,
+  "note": ""
+ },
+ {
+  "id": "rm_16_17",
+  "tier": 1,
+  "group": "target",
+  "target": "16_17",
+  "removed": [
+   16,
+   17
+  ],
+  "anchors": null,
+  "alphas": null,
+  "removal_of": null,
+  "note": ""
+ },
+ {
+  "id": "loop_19_20_a21_alpha1",
+  "tier": 1,
+  "group": "target",
+  "target": "19_20",
+  "removed": [
+   19,
+   20
+  ],
+  "anchors": {
+   "19": 21,
+   "20": 21
+  },
+  "alphas": {
+   "19": 1.0,
+   "20": 1.0
+  },
+  "removal_of": "rm_19_20",
+  "note": ""
+ },
+ {
+  "id": "loop_19_20_a21_alpha0.5",
+  "tier": 1,
+  "group": "target",
+  "target": "19_20",
+  "removed": [
+   19,
+   20
+  ],
+  "anchors": {
+   "19": 21,
+   "20": 21
+  },
+  "alphas": {
+   "19": 0.5,
+   "20": 0.5
+  },
+  "removal_of": "rm_19_20",
+  "note": ""
+ },
+ {
+  "id": "loop_16_17_a15_alpha1",
+  "tier": 1,
+  "group": "target",
+  "target": "16_17",
+  "removed": [
+   16,
+   17
+  ],
+  "anchors": {
+   "16": 15,
+   "17": 15
+  },
+  "alphas": {
+   "16": 1.0,
+   "17": 1.0
+  },
+  "removal_of": "rm_16_17",
+  "note": ""
+ },
+ {
+  "id": "loop_16_17_a15_alpha0.5",
+  "tier": 1,
+  "group": "target",
+  "target": "16_17",
+  "removed": [
+   16,
+   17
+  ],
+  "anchors": {
+   "16": 15,
+   "17": 15
+  },
+  "alphas": {
+   "16": 0.5,
+   "17": 0.5
+  },
+  "removal_of": "rm_16_17",
+  "note": ""
+ },
+ {
+  "id": "rm_rand1",
+  "tier": 1,
+  "group": "control",
+  "target": "14_17",
+  "removed": [
+   14,
+   17
+  ],
+  "anchors": null,
+  "alphas": null,
+  "removal_of": null,
+  "note": "random pair [14, 17]"
+ },
+ {
+  "id": "rm_13_14",
+  "tier": 1,
+  "group": "control",
+  "target": "13_14",
+  "removed": [
+   13,
+   14
+  ],
+  "anchors": null,
+  "alphas": null,
+  "removal_of": null,
+  "note": ""
+ },
+ {
+  "id": "rm_20_21",
+  "tier": 2,
+  "group": "target",
+  "target": "20_21",
+  "removed": [
+   20,
+   21
+  ],
+  "anchors": null,
+  "alphas": null,
+  "removal_of": null,
+  "note": ""
+ },
+ {
+  "id": "loop_20_21_a19_alpha1",
+  "tier": 2,
+  "group": "target",
+  "target": "20_21",
+  "removed": [
+   20,
+   21
+  ],
+  "anchors": {
+   "20": 19,
+   "21": 19
+  },
+  "alphas": {
+   "20": 1.0,
+   "21": 1.0
+  },
+  "removal_of": "rm_20_21",
+  "note": ""
+ },
+ {
+  "id": "loop_20_21_a19_alpha0.5",
+  "tier": 2,
+  "group": "target",
+  "target": "20_21",
+  "removed": [
+   20,
+   21
+  ],
+  "anchors": {
+   "20": 19,
+   "21": 19
+  },
+  "alphas": {
+   "20": 0.5,
+   "21": 0.5
+  },
+  "removal_of": "rm_20_21",
+  "note": ""
+ },
+ {
+  "id": "rm_17_20",
+  "tier": 2,
+  "group": "target",
+  "target": "17_20",
+  "removed": [
+   17,
+   20
+  ],
+  "anchors": null,
+  "alphas": null,
+  "removal_of": null,
+  "note": ""
+ },
+ {
+  "id": "loop_17_20_a16-19_alpha1",
+  "tier": 2,
+  "group": "target",
+  "target": "17_20",
+  "removed": [
+   17,
+   20
+  ],
+  "anchors": {
+   "17": 16,
+   "20": 19
+  },
+  "alphas": {
+   "17": 1.0,
+   "20": 1.0
+  },
+  "removal_of": "rm_17_20",
+  "note": ""
+ },
+ {
+  "id": "loop_17_20_a16-19_alpha0.5",
+  "tier": 2,
+  "group": "target",
+  "target": "17_20",
+  "removed": [
+   17,
+   20
+  ],
+  "anchors": {
+   "17": 16,
+   "20": 19
+  },
+  "alphas": {
+   "17": 0.5,
+   "20": 0.5
+  },
+  "removal_of": "rm_17_20",
+  "note": ""
+ },
+ {
+  "id": "rm_17",
+  "tier": 2,
+  "group": "single",
+  "target": "17",
+  "removed": [
+   17
+  ],
+  "anchors": null,
+  "alphas": null,
+  "removal_of": null,
+  "note": ""
+ },
+ {
+  "id": "rm_20",
+  "tier": 2,
+  "group": "single",
+  "target": "20",
+  "removed": [
+   20
+  ],
+  "anchors": null,
+  "alphas": null,
+  "removal_of": null,
+  "note": ""
+ },
+ {
+  "id": "loop_19_20_a18_alpha1",
+  "tier": 2,
+  "group": "anchor18",
+  "target": "19_20",
+  "removed": [
+   19,
+   20
+  ],
+  "anchors": {
+   "19": 18,
+   "20": 18
+  },
+  "alphas": {
+   "19": 1.0,
+   "20": 1.0
+  },
+  "removal_of": "rm_19_20",
+  "note": ""
+ },
+ {
+  "id": "loop_19_20_a18_alpha0.5",
+  "tier": 2,
+  "group": "anchor18",
+  "target": "19_20",
+  "removed": [
+   19,
+   20
+  ],
+  "anchors": {
+   "19": 18,
+   "20": 18
+  },
+  "alphas": {
+   "19": 0.5,
+   "20": 0.5
+  },
+  "removal_of": "rm_19_20",
+  "note": ""
+ },
+ {
+  "id": "loop_16_17_a18_alpha1",
+  "tier": 2,
+  "group": "anchor18",
+  "target": "16_17",
+  "removed": [
+   16,
+   17
+  ],
+  "anchors": {
+   "16": 18,
+   "17": 18
+  },
+  "alphas": {
+   "16": 1.0,
+   "17": 1.0
+  },
+  "removal_of": "rm_16_17",
+  "note": ""
+ },
+ {
+  "id": "loop_16_17_a18_alpha0.5",
+  "tier": 2,
+  "group": "anchor18",
+  "target": "16_17",
+  "removed": [
+   16,
+   17
+  ],
+  "anchors": {
+   "16": 18,
+   "17": 18
+  },
+  "alphas": {
+   "16": 0.5,
+   "17": 0.5
+  },
+  "removal_of": "rm_16_17",
+  "note": ""
+ },
+ {
+  "id": "loop_20_21_a22_alpha1",
+  "tier": 2,
+  "group": "anchor22",
+  "target": "20_21",
+  "removed": [
+   20,
+   21
+  ],
+  "anchors": {
+   "20": 22,
+   "21": 22
+  },
+  "alphas": {
+   "20": 1.0,
+   "21": 1.0
+  },
+  "removal_of": "rm_20_21",
+  "note": ""
+ },
+ {
+  "id": "loop_20_21_a22_alpha0.5",
+  "tier": 2,
+  "group": "anchor22",
+  "target": "20_21",
+  "removed": [
+   20,
+   21
+  ],
+  "anchors": {
+   "20": 22,
+   "21": 22
+  },
+  "alphas": {
+   "20": 0.5,
+   "21": 0.5
+  },
+  "removal_of": "rm_20_21",
+  "note": ""
+ },
+ {
+  "id": "rm_2_3",
+  "tier": 2,
+  "group": "negative",
+  "target": "2_3",
+  "removed": [
+   2,
+   3
+  ],
+  "anchors": null,
+  "alphas": null,
+  "removal_of": null,
+  "note": ""
+ },
+ {
+  "id": "rm_rand2",
+  "tier": 2,
+  "group": "control",
+  "target": "7_22",
+  "removed": [
+   7,
+   22
+  ],
+  "anchors": null,
+  "alphas": null,
+  "removal_of": null,
+  "note": "random pair [7, 22]"
+ },
+ {
+  "id": "rm_rand3",
+  "tier": 2,
+  "group": "control",
+  "target": "9_11",
+  "removed": [
+   9,
+   11
+  ],
+  "anchors": null,
+  "alphas": null,
+  "removal_of": null,
+  "note": "random pair [9, 11]"
+ },
+ {
+  "id": "rm_17_18",
+  "tier": 3,
+  "group": "optional",
+  "target": "17_18",
+  "removed": [
+   17,
+   18
+  ],
+  "anchors": null,
+  "alphas": null,
+  "removal_of": null,
+  "note": ""
+ },
+ {
+  "id": "loop_17_18_a16-19_alpha1",
+  "tier": 3,
+  "group": "optional",
+  "target": "17_18",
+  "removed": [
+   17,
+   18
+  ],
+  "anchors": {
+   "17": 16,
+   "18": 19
+  },
+  "alphas": {
+   "17": 1.0,
+   "18": 1.0
+  },
+  "removal_of": "rm_17_18",
+  "note": ""
+ },
+ {
+  "id": "loop_17_18_a16-19_alpha0.5",
+  "tier": 3,
+  "group": "optional",
+  "target": "17_18",
+  "removed": [
+   17,
+   18
+  ],
+  "anchors": {
+   "17": 16,
+   "18": 19
+  },
+  "alphas": {
+   "17": 0.5,
+   "18": 0.5
+  },
+  "removal_of": "rm_17_18",
+  "note": ""
+ },
+ {
+  "id": "loop_19_20_a21_fit",
+  "tier": 3,
+  "group": "fitted",
+  "target": "19_20",
+  "removed": [
+   19,
+   20
+  ],
+  "anchors": {
+   "19": 21,
+   "20": 21
+  },
+  "alphas": {
+   "19": 0.1765472199202836,
+   "20": 0.28232059878732374
+  },
+  "removal_of": "rm_19_20",
+  "note": "alpha from teacher-forced least squares (raw: 19<-21: 0.177, 20<-21: 0.282)"
+ },
+ {
+  "id": "loop_16_17_a15_fit",
+  "tier": 3,
+  "group": "fitted",
+  "target": "16_17",
+  "removed": [
+   16,
+   17
+  ],
+  "anchors": {
+   "16": 15,
+   "17": 15
+  },
+  "alphas": {
+   "16": 0.0,
+   "17": 0.0
+  },
+  "removal_of": "rm_16_17",
+  "note": "alpha from teacher-forced least squares (raw: 16<-15: -0.010, 17<-15: -0.076)"
+ },
+ {
+  "id": "loop_20_21_a19_fit",
+  "tier": 3,
+  "group": "fitted",
+  "target": "20_21",
+  "removed": [
+   20,
+   21
+  ],
+  "anchors": {
+   "20": 19,
+   "21": 19
+  },
+  "alphas": {
+   "20": 0.43604612313195557,
+   "21": 0.22522960741565268
+  },
+  "removal_of": "rm_20_21",
+  "note": "alpha from teacher-forced least squares (raw: 20<-19: 0.436, 21<-19: 0.225)"
+ },
+ {
+  "id": "loop_17_20_a16-19_fit",
+  "tier": 3,
+  "group": "fitted",
+  "target": "17_20",
+  "removed": [
+   17,
+   20
+  ],
+  "anchors": {
+   "17": 16,
+   "20": 19
+  },
+  "alphas": {
+   "17": 0.09555909419793034,
+   "20": 0.43604612313195557
+  },
+  "removal_of": "rm_17_20",
+  "note": "alpha from teacher-forced least squares (raw: 17<-16: 0.096, 20<-19: 0.436)"
+ },
+ {
+  "id": "loop_19_20_a21_alpha0.25",
+  "tier": 3,
+  "group": "target",
+  "target": "19_20",
+  "removed": [
+   19,
+   20
+  ],
+  "anchors": {
+   "19": 21,
+   "20": 21
+  },
+  "alphas": {
+   "19": 0.25,
+   "20": 0.25
+  },
+  "removal_of": "rm_19_20",
+  "note": "extra alpha"
+ },
+ {
+  "id": "loop_19_20_a21_alpha0.75",
+  "tier": 3,
+  "group": "target",
+  "target": "19_20",
+  "removed": [
+   19,
+   20
+  ],
+  "anchors": {
+   "19": 21,
+   "20": 21
+  },
+  "alphas": {
+   "19": 0.75,
+   "20": 0.75
+  },
+  "removal_of": "rm_19_20",
+  "note": "extra alpha"
+ },
+ {
+  "id": "loop_20_21_a19_alpha0.25",
+  "tier": 3,
+  "group": "target",
+  "target": "20_21",
+  "removed": [
+   20,
+   21
+  ],
+  "anchors": {
+   "20": 19,
+   "21": 19
+  },
+  "alphas": {
+   "20": 0.25,
+   "21": 0.25
+  },
+  "removal_of": "rm_20_21",
+  "note": "extra alpha"
+ },
+ {
+  "id": "loop_20_21_a19_alpha0.75",
+  "tier": 3,
+  "group": "target",
+  "target": "20_21",
+  "removed": [
+   20,
+   21
+  ],
+  "anchors": {
+   "20": 19,
+   "21": 19
+  },
+  "alphas": {
+   "20": 0.75,
+   "21": 0.75
+  },
+  "removal_of": "rm_20_21",
+  "note": "extra alpha"
+ },
+ {
+  "id": "loop_17_20_a16-19_alpha0.25",
+  "tier": 3,
+  "group": "target",
+  "target": "17_20",
+  "removed": [
+   17,
+   20
+  ],
+  "anchors": {
+   "17": 16,
+   "20": 19
+  },
+  "alphas": {
+   "17": 0.25,
+   "20": 0.25
+  },
+  "removal_of": "rm_17_20",
+  "note": "extra alpha"
+ },
+ {
+  "id": "loop_16_17_a15_alpha0.25",
+  "tier": 3,
+  "group": "target",
+  "target": "16_17",
+  "removed": [
+   16,
+   17
+  ],
+  "anchors": {
+   "16": 15,
+   "17": 15
+  },
+  "alphas": {
+   "16": 0.25,
+   "17": 0.25
+  },
+  "removal_of": "rm_16_17",
+  "note": "extra alpha"
+ }
+]

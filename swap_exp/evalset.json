@@ -1,0 +1,1538 @@
+[
+ {
+  "idx": 0,
+  "class_id": 207,
+  "class_name": "golden retriever",
+  "category": "animal",
+  "seed_idx": 0,
+  "seed": 7000
+ },
+ {
+  "idx": 1,
+  "class_id": 417,
+  "class_name": "balloon",
+  "category": "object",
+  "seed_idx": 0,
+  "seed": 7001
+ },
+ {
+  "idx": 2,
+  "class_id": 970,
+  "class_name": "alp",
+  "category": "scene",
+  "seed_idx": 0,
+  "seed": 7002
+ },
+ {
+  "idx": 3,
+  "class_id": 933,
+  "class_name": "cheeseburger",
+  "category": "food_texture",
+  "seed_idx": 0,
+  "seed": 7003
+ },
+ {
+  "idx": 4,
+  "class_id": 281,
+  "class_name": "tabby",
+  "category": "animal",
+  "seed_idx": 0,
+  "seed": 7004
+ },
+ {
+  "idx": 5,
+  "class_id": 504,
+  "class_name": "coffee mug",
+  "category": "object",
+  "seed_idx": 0,
+  "seed": 7005
+ },
+ {
+  "idx": 6,
+  "class_id": 972,
+  "class_name": "cliff",
+  "category": "scene",
+  "seed_idx": 0,
+  "seed": 7006
+ },
+ {
+  "idx": 7,
+  "class_id": 950,
+  "class_name": "orange",
+  "category": "food_texture",
+  "seed_idx": 0,
+  "seed": 7007
+ },
+ {
+  "idx": 8,
+  "class_id": 388,
+  "class_name": "giant panda",
+  "category": "animal",
+  "seed_idx": 0,
+  "seed": 7008
+ },
+ {
+  "idx": 9,
+  "class_id": 579,
+  "class_name": "grand piano",
+  "category": "object",
+  "seed_idx": 0,
+  "seed": 7009
+ },
+ {
+  "idx": 10,
+  "class_id": 975,
+  "class_name": "lakeside",
+  "category": "scene",
+  "seed_idx": 0,
+  "seed": 7010
+ },
+ {
+  "idx": 11,
+  "class_id": 949,
+  "class_name": "strawberry",
+  "category": "food_texture",
+  "seed_idx": 0,
+  "seed": 7011
+ },
+ {
+  "idx": 12,
+  "class_id": 22,
+  "class_name": "bald eagle",
+  "category": "animal",
+  "seed_idx": 0,
+  "seed": 7012
+ },
+ {
+  "idx": 13,
+  "class_id": 609,
+  "class_name": "jeep",
+  "category": "object",
+  "seed_idx": 0,
+  "seed": 7013
+ },
+ {
+  "idx": 14,
+  "class_id": 979,
+  "class_name": "valley",
+  "category": "scene",
+  "seed_idx": 0,
+  "seed": 7014
+ },
+ {
+  "idx": 15,
+  "class_id": 947,
+  "class_name": "mushroom",
+  "category": "food_texture",
+  "seed_idx": 0,
+  "seed": 7015
+ },
+ {
+  "idx": 16,
+  "class_id": 340,
+  "class_name": "zebra",
+  "category": "animal",
+  "seed_idx": 0,
+  "seed": 7016
+ },
+ {
+  "idx": 17,
+  "class_id": 817,
+  "class_name": "sports car",
+  "category": "object",
+  "seed_idx": 0,
+  "seed": 7017
+ },
+ {
+  "idx": 18,
+  "class_id": 980,
+  "class_name": "volcano",
+  "category": "scene",
+  "seed_idx": 0,
+  "seed": 7018
+ },
+ {
+  "idx": 19,
+  "class_id": 985,
+  "class_name": "daisy",
+  "category": "food_texture",
+  "seed_idx": 0,
+  "seed": 7019
+ },
+ {
+  "idx": 20,
+  "class_id": 323,
+  "class_name": "monarch",
+  "category": "animal",
+  "seed_idx": 0,
+  "seed": 7020
+ },
+ {
+  "idx": 21,
+  "class_id": 530,
+  "class_name": "digital clock",
+  "category": "object",
+  "seed_idx": 0,
+  "seed": 7021
+ },
+ {
+  "idx": 22,
+  "class_id": 973,
+  "class_name": "coral reef",
+  "category": "scene",
+  "seed_idx": 0,
+  "seed": 7022
+ },
+ {
+  "idx": 23,
+  "class_id": 963,
+  "class_name": "pizza",
+  "category": "food_texture",
+  "seed_idx": 0,
+  "seed": 7023
+ },
+ {
+  "idx": 24,
+  "class_id": 130,
+  "class_name": "flamingo",
+  "category": "animal",
+  "seed_idx": 0,
+  "seed": 7024
+ },
+ {
+  "idx": 25,
+  "class_id": 574,
+  "class_name": "golf ball",
+  "category": "object",
+  "seed_idx": 0,
+  "seed": 7025
+ },
+ {
+  "idx": 26,
+  "class_id": 497,
+  "class_name": "church",
+  "category": "scene",
+  "seed_idx": 0,
+  "seed": 7026
+ },
+ {
+  "idx": 27,
+  "class_id": 928,
+  "class_name": "ice cream",
+  "category": "food_texture",
+  "seed_idx": 0,
+  "seed": 7027
+ },
+ {
+  "idx": 28,
+  "class_id": 386,
+  "class_name": "African elephant",
+  "category": "animal",
+  "seed_idx": 0,
+  "seed": 7028
+ },
+ {
+  "idx": 29,
+  "class_id": 701,
+  "class_name": "parachute",
+  "category": "object",
+  "seed_idx": 0,
+  "seed": 7029
+ },
+ {
+  "idx": 30,
+  "class_id": 978,
+  "class_name": "seashore",
+  "category": "scene",
+  "seed_idx": 0,
+  "seed": 7030
+ },
+ {
+  "idx": 31,
+  "class_id": 984,
+  "class_name": "rapeseed",
+  "category": "food_texture",
+  "seed_idx": 0,
+  "seed": 7031
+ },
+ {
+  "idx": 32,
+  "class_id": 207,
+  "class_name": "golden retriever",
+  "category": "animal",
+  "seed_idx": 1,
+  "seed": 7032
+ },
+ {
+  "idx": 33,
+  "class_id": 417,
+  "class_name": "balloon",
+  "category": "object",
+  "seed_idx": 1,
+  "seed": 7033
+ },
+ {
+  "idx": 34,
+  "class_id": 970,
+  "class_name": "alp",
+  "category": "scene",
+  "seed_idx": 1,
+  "seed": 7034
+ },
+ {
+  "idx": 35,
+  "class_id": 933,
+  "class_name": "cheeseburger",
+  "category": "food_texture",
+  "seed_idx": 1,
+  "seed": 7035
+ },
+ {
+  "idx": 36,
+  "class_id": 281,
+  "class_name": "tabby",
+  "category": "animal",
+  "seed_idx": 1,
+  "seed": 7036
+ },
+ {
+  "idx": 37,
+  "class_id": 504,
+  "class_name": "coffee mug",
+  "category": "object",
+  "seed_idx": 1,
+  "seed": 7037
+ },
+ {
+  "idx": 38,
+  "class_id": 972,
+  "class_name": "cliff",
+  "category": "scene",
+  "seed_idx": 1,
+  "seed": 7038
+ },
+ {
+  "idx": 39,
+  "class_id": 950,
+  "class_name": "orange",
+  "category": "food_texture",
+  "seed_idx": 1,
+  "seed": 7039
+ },
+ {
+  "idx": 40,
+  "class_id": 388,
+  "class_name": "giant panda",
+  "category": "animal",
+  "seed_idx": 1,
+  "seed": 7040
+ },
+ {
+  "idx": 41,
+  "class_id": 579,
+  "class_name": "grand piano",
+  "category": "object",
+  "seed_idx": 1,
+  "seed": 7041
+ },
+ {
+  "idx": 42,
+  "class_id": 975,
+  "class_name": "lakeside",
+  "category": "scene",
+  "seed_idx": 1,
+  "seed": 7042
+ },
+ {
+  "idx": 43,
+  "class_id": 949,
+  "class_name": "strawberry",
+  "category": "food_texture",
+  "seed_idx": 1,
+  "seed": 7043
+ },
+ {
+  "idx": 44,
+  "class_id": 22,
+  "class_name": "bald eagle",
+  "category": "animal",
+  "seed_idx": 1,
+  "seed": 7044
+ },
+ {
+  "idx": 45,
+  "class_id": 609,
+  "class_name": "jeep",
+  "category": "object",
+  "seed_idx": 1,
+  "seed": 7045
+ },
+ {
+  "idx": 46,
+  "class_id": 979,
+  "class_name": "valley",
+  "category": "scene",
+  "seed_idx": 1,
+  "seed": 7046
+ },
+ {
+  "idx": 47,
+  "class_id": 947,
+  "class_name": "mushroom",
+  "category": "food_texture",
+  "seed_idx": 1,
+  "seed": 7047
+ },
+ {
+  "idx": 48,
+  "class_id": 340,
+  "class_name": "zebra",
+  "category": "animal",
+  "seed_idx": 1,
+  "seed": 7048
+ },
+ {
+  "idx": 49,
+  "class_id": 817,
+  "class_name": "sports car",
+  "category": "object",
+  "seed_idx": 1,
+  "seed": 7049
+ },
+ {
+  "idx": 50,
+  "class_id": 980,
+  "class_name": "volcano",
+  "category": "scene",
+  "seed_idx": 1,
+  "seed": 7050
+ },
+ {
+  "idx": 51,
+  "class_id": 985,
+  "class_name": "daisy",
+  "category": "food_texture",
+  "seed_idx": 1,
+  "seed": 7051
+ },
+ {
+  "idx": 52,
+  "class_id": 323,
+  "class_name": "monarch",
+  "category": "animal",
+  "seed_idx": 1,
+  "seed": 7052
+ },
+ {
+  "idx": 53,
+  "class_id": 530,
+  "class_name": "digital clock",
+  "category": "object",
+  "seed_idx": 1,
+  "seed": 7053
+ },
+ {
+  "idx": 54,
+  "class_id": 973,
+  "class_name": "coral reef",
+  "category": "scene",
+  "seed_idx": 1,
+  "seed": 7054
+ },
+ {
+  "idx": 55,
+  "class_id": 963,
+  "class_name": "pizza",
+  "category": "food_texture",
+  "seed_idx": 1,
+  "seed": 7055
+ },
+ {
+  "idx": 56,
+  "class_id": 130,
+  "class_name": "flamingo",
+  "category": "animal",
+  "seed_idx": 1,
+  "seed": 7056
+ },
+ {
+  "idx": 57,
+  "class_id": 574,
+  "class_name": "golf ball",
+  "category": "object",
+  "seed_idx": 1,
+  "seed": 7057
+ },
+ {
+  "idx": 58,
+  "class_id": 497,
+  "class_name": "church",
+  "category": "scene",
+  "seed_idx": 1,
+  "seed": 7058
+ },
+ {
+  "idx": 59,
+  "class_id": 928,
+  "class_name": "ice cream",
+  "category": "food_texture",
+  "seed_idx": 1,
+  "seed": 7059
+ },
+ {
+  "idx": 60,
+  "class_id": 386,
+  "class_name": "African elephant",
+  "category": "animal",
+  "seed_idx": 1,
+  "seed": 7060
+ },
+ {
+  "idx": 61,
+  "class_id": 701,
+  "class_name": "parachute",
+  "category": "object",
+  "seed_idx": 1,
+  "seed": 7061
+ },
+ {
+  "idx": 62,
+  "class_id": 978,
+  "class_name": "seashore",
+  "category": "scene",
+  "seed_idx": 1,
+  "seed": 7062
+ },
+ {
+  "idx": 63,
+  "class_id": 984,
+  "class_name": "rapeseed",
+  "category": "food_texture",
+  "seed_idx": 1,
+  "seed": 7063
+ },
+ {
+  "idx": 64,
+  "class_id": 207,
+  "class_name": "golden retriever",
+  "category": "animal",
+  "seed_idx": 2,
+  "seed": 7064
+ },
+ {
+  "idx": 65,
+  "class_id": 417,
+  "class_name": "balloon",
+  "category": "object",
+  "seed_idx": 2,
+  "seed": 7065
+ },
+ {
+  "idx": 66,
+  "class_id": 970,
+  "class_name": "alp",
+  "category": "scene",
+  "seed_idx": 2,
+  "seed": 7066
+ },
+ {
+  "idx": 67,
+  "class_id": 933,
+  "class_name": "cheeseburger",
+  "category": "food_texture",
+  "seed_idx": 2,
+  "seed": 7067
+ },
+ {
+  "idx": 68,
+  "class_id": 281,
+  "class_name": "tabby",
+  "category": "animal",
+  "seed_idx": 2,
+  "seed": 7068
+ },
+ {
+  "idx": 69,
+  "class_id": 504,
+  "class_name": "coffee mug",
+  "category": "object",
+  "seed_idx": 2,
+  "seed": 7069
+ },
+ {
+  "idx": 70,
+  "class_id": 972,
+  "class_name": "cliff",
+  "category": "scene",
+  "seed_idx": 2,
+  "seed": 7070
+ },
+ {
+  "idx": 71,
+  "class_id": 950,
+  "class_name": "orange",
+  "category": "food_texture",
+  "seed_idx": 2,
+  "seed": 7071
+ },
+ {
+  "idx": 72,
+  "class_id": 388,
+  "class_name": "giant panda",
+  "category": "animal",
+  "seed_idx": 2,
+  "seed": 7072
+ },
+ {
+  "idx": 73,
+  "class_id": 579,
+  "class_name": "grand piano",
+  "category": "object",
+  "seed_idx": 2,
+  "seed": 7073
+ },
+ {
+  "idx": 74,
+  "class_id": 975,
+  "class_name": "lakeside",
+  "category": "scene",
+  "seed_idx": 2,
+  "seed": 7074
+ },
+ {
+  "idx": 75,
+  "class_id": 949,
+  "class_name": "strawberry",
+  "category": "food_texture",
+  "seed_idx": 2,
+  "seed": 7075
+ },
+ {
+  "idx": 76,
+  "class_id": 22,
+  "class_name": "bald eagle",
+  "category": "animal",
+  "seed_idx": 2,
+  "seed": 7076
+ },
+ {
+  "idx": 77,
+  "class_id": 609,
+  "class_name": "jeep",
+  "category": "object",
+  "seed_idx": 2,
+  "seed": 7077
+ },
+ {
+  "idx": 78,
+  "class_id": 979,
+  "class_name": "valley",
+  "category": "scene",
+  "seed_idx": 2,
+  "seed": 7078
+ },
+ {
+  "idx": 79,
+  "class_id": 947,
+  "class_name": "mushroom",
+  "category": "food_texture",
+  "seed_idx": 2,
+  "seed": 7079
+ },
+ {
+  "idx": 80,
+  "class_id": 340,
+  "class_name": "zebra",
+  "category": "animal",
+  "seed_idx": 2,
+  "seed": 7080
+ },
+ {
+  "idx": 81,
+  "class_id": 817,
+  "class_name": "sports car",
+  "category": "object",
+  "seed_idx": 2,
+  "seed": 7081
+ },
+ {
+  "idx": 82,
+  "class_id": 980,
+  "class_name": "volcano",
+  "category": "scene",
+  "seed_idx": 2,
+  "seed": 7082
+ },
+ {
+  "idx": 83,
+  "class_id": 985,
+  "class_name": "daisy",
+  "category": "food_texture",
+  "seed_idx": 2,
+  "seed": 7083
+ },
+ {
+  "idx": 84,
+  "class_id": 323,
+  "class_name": "monarch",
+  "category": "animal",
+  "seed_idx": 2,
+  "seed": 7084
+ },
+ {
+  "idx": 85,
+  "class_id": 530,
+  "class_name": "digital clock",
+  "category": "object",
+  "seed_idx": 2,
+  "seed": 7085
+ },
+ {
+  "idx": 86,
+  "class_id": 973,
+  "class_name": "coral reef",
+  "category": "scene",
+  "seed_idx": 2,
+  "seed": 7086
+ },
+ {
+  "idx": 87,
+  "class_id": 963,
+  "class_name": "pizza",
+  "category": "food_texture",
+  "seed_idx": 2,
+  "seed": 7087
+ },
+ {
+  "idx": 88,
+  "class_id": 130,
+  "class_name": "flamingo",
+  "category": "animal",
+  "seed_idx": 2,
+  "seed": 7088
+ },
+ {
+  "idx": 89,
+  "class_id": 574,
+  "class_name": "golf ball",
+  "category": "object",
+  "seed_idx": 2,
+  "seed": 7089
+ },
+ {
+  "idx": 90,
+  "class_id": 497,
+  "class_name": "church",
+  "category": "scene",
+  "seed_idx": 2,
+  "seed": 7090
+ },
+ {
+  "idx": 91,
+  "class_id": 928,
+  "class_name": "ice cream",
+  "category": "food_texture",
+  "seed_idx": 2,
+  "seed": 7091
+ },
+ {
+  "idx": 92,
+  "class_id": 386,
+  "class_name": "African elephant",
+  "category": "animal",
+  "seed_idx": 2,
+  "seed": 7092
+ },
+ {
+  "idx": 93,
+  "class_id": 701,
+  "class_name": "parachute",
+  "category": "object",
+  "seed_idx": 2,
+  "seed": 7093
+ },
+ {
+  "idx": 94,
+  "class_id": 978,
+  "class_name": "seashore",
+  "category": "scene",
+  "seed_idx": 2,
+  "seed": 7094
+ },
+ {
+  "idx": 95,
+  "class_id": 984,
+  "class_name": "rapeseed",
+  "category": "food_texture",
+  "seed_idx": 2,
+  "seed": 7095
+ },
+ {
+  "idx": 96,
+  "class_id": 207,
+  "class_name": "golden retriever",
+  "category": "animal",
+  "seed_idx": 3,
+  "seed": 7096
+ },
+ {
+  "idx": 97,
+  "class_id": 417,
+  "class_name": "balloon",
+  "category": "object",
+  "seed_idx": 3,
+  "seed": 7097
+ },
+ {
+  "idx": 98,
+  "class_id": 970,
+  "class_name": "alp",
+  "category": "scene",
+  "seed_idx": 3,
+  "seed": 7098
+ },
+ {
+  "idx": 99,
+  "class_id": 933,
+  "class_name": "cheeseburger",
+  "category": "food_texture",
+  "seed_idx": 3,
+  "seed": 7099
+ },
+ {
+  "idx": 100,
+  "class_id": 281,
+  "class_name": "tabby",
+  "category": "animal",
+  "seed_idx": 3,
+  "seed": 7100
+ },
+ {
+  "idx": 101,
+  "class_id": 504,
+  "class_name": "coffee mug",
+  "category": "object",
+  "seed_idx": 3,
+  "seed": 7101
+ },
+ {
+  "idx": 102,
+  "class_id": 972,
+  "class_name": "cliff",
+  "category": "scene",
+  "seed_idx": 3,
+  "seed": 7102
+ },
+ {
+  "idx": 103,
+  "class_id": 950,
+  "class_name": "orange",
+  "category": "food_texture",
+  "seed_idx": 3,
+  "seed": 7103
+ },
+ {
+  "idx": 104,
+  "class_id": 388,
+  "class_name": "giant panda",
+  "category": "animal",
+  "seed_idx": 3,
+  "seed": 7104
+ },
+ {
+  "idx": 105,
+  "class_id": 579,
+  "class_name": "grand piano",
+  "category": "object",
+  "seed_idx": 3,
+  "seed": 7105
+ },
+ {
+  "idx": 106,
+  "class_id": 975,
+  "class_name": "lakeside",
+  "category": "scene",
+  "seed_idx": 3,
+  "seed": 7106
+ },
+ {
+  "idx": 107,
+  "class_id": 949,
+  "class_name": "strawberry",
+  "category": "food_texture",
+  "seed_idx": 3,
+  "seed": 7107
+ },
+ {
+  "idx": 108,
+  "class_id": 22,
+  "class_name": "bald eagle",
+  "category": "animal",
+  "seed_idx": 3,
+  "seed": 7108
+ },
+ {
+  "idx": 109,
+  "class_id": 609,
+  "class_name": "jeep",
+  "category": "object",
+  "seed_idx": 3,
+  "seed": 7109
+ },
+ {
+  "idx": 110,
+  "class_id": 979,
+  "class_name": "valley",
+  "category": "scene",
+  "seed_idx": 3,
+  "seed": 7110
+ },
+ {
+  "idx": 111,
+  "class_id": 947,
+  "class_name": "mushroom",
+  "category": "food_texture",
+  "seed_idx": 3,
+  "seed": 7111
+ },
+ {
+  "idx": 112,
+  "class_id": 340,
+  "class_name": "zebra",
+  "category": "animal",
+  "seed_idx": 3,
+  "seed": 7112
+ },
+ {
+  "idx": 113,
+  "class_id": 817,
+  "class_name": "sports car",
+  "category": "object",
+  "seed_idx": 3,
+  "seed": 7113
+ },
+ {
+  "idx": 114,
+  "class_id": 980,
+  "class_name": "volcano",
+  "category": "scene",
+  "seed_idx": 3,
+  "seed": 7114
+ },
+ {
+  "idx": 115,
+  "class_id": 985,
+  "class_name": "daisy",
+  "category": "food_texture",
+  "seed_idx": 3,
+  "seed": 7115
+ },
+ {
+  "idx": 116,
+  "class_id": 323,
+  "class_name": "monarch",
+  "category": "animal",
+  "seed_idx": 3,
+  "seed": 7116
+ },
+ {
+  "idx": 117,
+  "class_id": 530,
+  "class_name": "digital clock",
+  "category": "object",
+  "seed_idx": 3,
+  "seed": 7117
+ },
+ {
+  "idx": 118,
+  "class_id": 973,
+  "class_name": "coral reef",
+  "category": "scene",
+  "seed_idx": 3,
+  "seed": 7118
+ },
+ {
+  "idx": 119,
+  "class_id": 963,
+  "class_name": "pizza",
+  "category": "food_texture",
+  "seed_idx": 3,
+  "seed": 7119
+ },
+ {
+  "idx": 120,
+  "class_id": 130,
+  "class_name": "flamingo",
+  "category": "animal",
+  "seed_idx": 3,
+  "seed": 7120
+ },
+ {
+  "idx": 121,
+  "class_id": 574,
+  "class_name": "golf ball",
+  "category": "object",
+  "seed_idx": 3,
+  "seed": 7121
+ },
+ {
+  "idx": 122,
+  "class_id": 497,
+  "class_name": "church",
+  "category": "scene",
+  "seed_idx": 3,
+  "seed": 7122
+ },
+ {
+  "idx": 123,
+  "class_id": 928,
+  "class_name": "ice cream",
+  "category": "food_texture",
+  "seed_idx": 3,
+  "seed": 7123
+ },
+ {
+  "idx": 124,
+  "class_id": 386,
+  "class_name": "African elephant",
+  "category": "animal",
+  "seed_idx": 3,
+  "seed": 7124
+ },
+ {
+  "idx": 125,
+  "class_id": 701,
+  "class_name": "parachute",
+  "category": "object",
+  "seed_idx": 3,
+  "seed": 7125
+ },
+ {
+  "idx": 126,
+  "class_id": 978,
+  "class_name": "seashore",
+  "category": "scene",
+  "seed_idx": 3,
+  "seed": 7126
+ },
+ {
+  "idx": 127,
+  "class_id": 984,
+  "class_name": "rapeseed",
+  "category": "food_texture",
+  "seed_idx": 3,
+  "seed": 7127
+ },
+ {
+  "idx": 128,
+  "class_id": 207,
+  "class_name": "golden retriever",
+  "category": "animal",
+  "seed_idx": 4,
+  "seed": 7128
+ },
+ {
+  "idx": 129,
+  "class_id": 417,
+  "class_name": "balloon",
+  "category": "object",
+  "seed_idx": 4,
+  "seed": 7129
+ },
+ {
+  "idx": 130,
+  "class_id": 970,
+  "class_name": "alp",
+  "category": "scene",
+  "seed_idx": 4,
+  "seed": 7130
+ },
+ {
+  "idx": 131,
+  "class_id": 933,
+  "class_name": "cheeseburger",
+  "category": "food_texture",
+  "seed_idx": 4,
+  "seed": 7131
+ },
+ {
+  "idx": 132,
+  "class_id": 281,
+  "class_name": "tabby",
+  "category": "animal",
+  "seed_idx": 4,
+  "seed": 7132
+ },
+ {
+  "idx": 133,
+  "class_id": 504,
+  "class_name": "coffee mug",
+  "category": "object",
+  "seed_idx": 4,
+  "seed": 7133
+ },
+ {
+  "idx": 134,
+  "class_id": 972,
+  "class_name": "cliff",
+  "category": "scene",
+  "seed_idx": 4,
+  "seed": 7134
+ },
+ {
+  "idx": 135,
+  "class_id": 950,
+  "class_name": "orange",
+  "category": "food_texture",
+  "seed_idx": 4,
+  "seed": 7135
+ },
+ {
+  "idx": 136,
+  "class_id": 388,
+  "class_name": "giant panda",
+  "category": "animal",
+  "seed_idx": 4,
+  "seed": 7136
+ },
+ {
+  "idx": 137,
+  "class_id": 579,
+  "class_name": "grand piano",
+  "category": "object",
+  "seed_idx": 4,
+  "seed": 7137
+ },
+ {
+  "idx": 138,
+  "class_id": 975,
+  "class_name": "lakeside",
+  "category": "scene",
+  "seed_idx": 4,
+  "seed": 7138
+ },
+ {
+  "idx": 139,
+  "class_id": 949,
+  "class_name": "strawberry",
+  "category": "food_texture",
+  "seed_idx": 4,
+  "seed": 7139
+ },
+ {
+  "idx": 140,
+  "class_id": 22,
+  "class_name": "bald eagle",
+  "category": "animal",
+  "seed_idx": 4,
+  "seed": 7140
+ },
+ {
+  "idx": 141,
+  "class_id": 609,
+  "class_name": "jeep",
+  "category": "object",
+  "seed_idx": 4,
+  "seed": 7141
+ },
+ {
+  "idx": 142,
+  "class_id": 979,
+  "class_name": "valley",
+  "category": "scene",
+  "seed_idx": 4,
+  "seed": 7142
+ },
+ {
+  "idx": 143,
+  "class_id": 947,
+  "class_name": "mushroom",
+  "category": "food_texture",
+  "seed_idx": 4,
+  "seed": 7143
+ },
+ {
+  "idx": 144,
+  "class_id": 340,
+  "class_name": "zebra",
+  "category": "animal",
+  "seed_idx": 4,
+  "seed": 7144
+ },
+ {
+  "idx": 145,
+  "class_id": 817,
+  "class_name": "sports car",
+  "category": "object",
+  "seed_idx": 4,
+  "seed": 7145
+ },
+ {
+  "idx": 146,
+  "class_id": 980,
+  "class_name": "volcano",
+  "category": "scene",
+  "seed_idx": 4,
+  "seed": 7146
+ },
+ {
+  "idx": 147,
+  "class_id": 985,
+  "class_name": "daisy",
+  "category": "food_texture",
+  "seed_idx": 4,
+  "seed": 7147
+ },
+ {
+  "idx": 148,
+  "class_id": 323,
+  "class_name": "monarch",
+  "category": "animal",
+  "seed_idx": 4,
+  "seed": 7148
+ },
+ {
+  "idx": 149,
+  "class_id": 530,
+  "class_name": "digital clock",
+  "category": "object",
+  "seed_idx": 4,
+  "seed": 7149
+ },
+ {
+  "idx": 150,
+  "class_id": 973,
+  "class_name": "coral reef",
+  "category": "scene",
+  "seed_idx": 4,
+  "seed": 7150
+ },
+ {
+  "idx": 151,
+  "class_id": 963,
+  "class_name": "pizza",
+  "category": "food_texture",
+  "seed_idx": 4,
+  "seed": 7151
+ },
+ {
+  "idx": 152,
+  "class_id": 130,
+  "class_name": "flamingo",
+  "category": "animal",
+  "seed_idx": 4,
+  "seed": 7152
+ },
+ {
+  "idx": 153,
+  "class_id": 574,
+  "class_name": "golf ball",
+  "category": "object",
+  "seed_idx": 4,
+  "seed": 7153
+ },
+ {
+  "idx": 154,
+  "class_id": 497,
+  "class_name": "church",
+  "category": "scene",
+  "seed_idx": 4,
+  "seed": 7154
+ },
+ {
+  "idx": 155,
+  "class_id": 928,
+  "class_name": "ice cream",
+  "category": "food_texture",
+  "seed_idx": 4,
+  "seed": 7155
+ },
+ {
+  "idx": 156,
+  "class_id": 386,
+  "class_name": "African elephant",
+  "category": "animal",
+  "seed_idx": 4,
+  "seed": 7156
+ },
+ {
+  "idx": 157,
+  "class_id": 701,
+  "class_name": "parachute",
+  "category": "object",
+  "seed_idx": 4,
+  "seed": 7157
+ },
+ {
+  "idx": 158,
+  "class_id": 978,
+  "class_name": "seashore",
+  "category": "scene",
+  "seed_idx": 4,
+  "seed": 7158
+ },
+ {
+  "idx": 159,
+  "class_id": 984,
+  "class_name": "rapeseed",
+  "category": "food_texture",
+  "seed_idx": 4,
+  "seed": 7159
+ },
+ {
+  "idx": 160,
+  "class_id": 207,
+  "class_name": "golden retriever",
+  "category": "animal",
+  "seed_idx": 5,
+  "seed": 7160
+ },
+ {
+  "idx": 161,
+  "class_id": 417,
+  "class_name": "balloon",
+  "category": "object",
+  "seed_idx": 5,
+  "seed": 7161
+ },
+ {
+  "idx": 162,
+  "class_id": 970,
+  "class_name": "alp",
+  "category": "scene",
+  "seed_idx": 5,
+  "seed": 7162
+ },
+ {
+  "idx": 163,
+  "class_id": 933,
+  "class_name": "cheeseburger",
+  "category": "food_texture",
+  "seed_idx": 5,
+  "seed": 7163
+ },
+ {
+  "idx": 164,
+  "class_id": 281,
+  "class_name": "tabby",
+  "category": "animal",
+  "seed_idx": 5,
+  "seed": 7164
+ },
+ {
+  "idx": 165,
+  "class_id": 504,
+  "class_name": "coffee mug",
+  "category": "object",
+  "seed_idx": 5,
+  "seed": 7165
+ },
+ {
+  "idx": 166,
+  "class_id": 972,
+  "class_name": "cliff",
+  "category": "scene",
+  "seed_idx": 5,
+  "seed": 7166
+ },
+ {
+  "idx": 167,
+  "class_id": 950,
+  "class_name": "orange",
+  "category": "food_texture",
+  "seed_idx": 5,
+  "seed": 7167
+ },
+ {
+  "idx": 168,
+  "class_id": 388,
+  "class_name": "giant panda",
+  "category": "animal",
+  "seed_idx": 5,
+  "seed": 7168
+ },
+ {
+  "idx": 169,
+  "class_id": 579,
+  "class_name": "grand piano",
+  "category": "object",
+  "seed_idx": 5,
+  "seed": 7169
+ },
+ {
+  "idx": 170,
+  "class_id": 975,
+  "class_name": "lakeside",
+  "category": "scene",
+  "seed_idx": 5,
+  "seed": 7170
+ },
+ {
+  "idx": 171,
+  "class_id": 949,
+  "class_name": "strawberry",
+  "category": "food_texture",
+  "seed_idx": 5,
+  "seed": 7171
+ },
+ {
+  "idx": 172,
+  "class_id": 22,
+  "class_name": "bald eagle",
+  "category": "animal",
+  "seed_idx": 5,
+  "seed": 7172
+ },
+ {
+  "idx": 173,
+  "class_id": 609,
+  "class_name": "jeep",
+  "category": "object",
+  "seed_idx": 5,
+  "seed": 7173
+ },
+ {
+  "idx": 174,
+  "class_id": 979,
+  "class_name": "valley",
+  "category": "scene",
+  "seed_idx": 5,
+  "seed": 7174
+ },
+ {
+  "idx": 175,
+  "class_id": 947,
+  "class_name": "mushroom",
+  "category": "food_texture",
+  "seed_idx": 5,
+  "seed": 7175
+ },
+ {
+  "idx": 176,
+  "class_id": 340,
+  "class_name": "zebra",
+  "category": "animal",
+  "seed_idx": 5,
+  "seed": 7176
+ },
+ {
+  "idx": 177,
+  "class_id": 817,
+  "class_name": "sports car",
+  "category": "object",
+  "seed_idx": 5,
+  "seed": 7177
+ },
+ {
+  "idx": 178,
+  "class_id": 980,
+  "class_name": "volcano",
+  "category": "scene",
+  "seed_idx": 5,
+  "seed": 7178
+ },
+ {
+  "idx": 179,
+  "class_id": 985,
+  "class_name": "daisy",
+  "category": "food_texture",
+  "seed_idx": 5,
+  "seed": 7179
+ },
+ {
+  "idx": 180,
+  "class_id": 323,
+  "class_name": "monarch",
+  "category": "animal",
+  "seed_idx": 5,
+  "seed": 7180
+ },
+ {
+  "idx": 181,
+  "class_id": 530,
+  "class_name": "digital clock",
+  "category": "object",
+  "seed_idx": 5,
+  "seed": 7181
+ },
+ {
+  "idx": 182,
+  "class_id": 973,
+  "class_name": "coral reef",
+  "category": "scene",
+  "seed_idx": 5,
+  "seed": 7182
+ },
+ {
+  "idx": 183,
+  "class_id": 963,
+  "class_name": "pizza",
+  "category": "food_texture",
+  "seed_idx": 5,
+  "seed": 7183
+ },
+ {
+  "idx": 184,
+  "class_id": 130,
+  "class_name": "flamingo",
+  "category": "animal",
+  "seed_idx": 5,
+  "seed": 7184
+ },
+ {
+  "idx": 185,
+  "class_id": 574,
+  "class_name": "golf ball",
+  "category": "object",
+  "seed_idx": 5,
+  "seed": 7185
+ },
+ {
+  "idx": 186,
+  "class_id": 497,
+  "class_name": "church",
+  "category": "scene",
+  "seed_idx": 5,
+  "seed": 7186
+ },
+ {
+  "idx": 187,
+  "class_id": 928,
+  "class_name": "ice cream",
+  "category": "food_texture",
+  "seed_idx": 5,
+  "seed": 7187
+ },
+ {
+  "idx": 188,
+  "class_id": 386,
+  "class_name": "African elephant",
+  "category": "animal",
+  "seed_idx": 5,
+  "seed": 7188
+ },
+ {
+  "idx": 189,
+  "class_id": 701,
+  "class_name": "parachute",
+  "category": "object",
+  "seed_idx": 5,
+  "seed": 7189
+ },
+ {
+  "idx": 190,
+  "class_id": 978,
+  "class_name": "seashore",
+  "category": "scene",
+  "seed_idx": 5,
+  "seed": 7190
+ },
+ {
+  "idx": 191,
+  "class_id": 984,
+  "class_name": "rapeseed",
+  "category": "food_texture",
+  "seed_idx": 5,
+  "seed": 7191
+ }
+]
