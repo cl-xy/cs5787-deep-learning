@@ -15,3 +15,5 @@ fid_references/
 # Generated experiment outputs
 team_runs/
 outputs_mac/
+
+report/

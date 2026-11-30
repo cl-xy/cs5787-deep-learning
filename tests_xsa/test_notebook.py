@@ -137,10 +137,10 @@ def test_run_cells_call_package_functions_and_optional_runs_default_off(ns):
     exec(cell("# RUN PREPARE"), ns)
     assert calls == [("prepare", (ns["RUN_ARGS"],), {})]
     calls.clear()
-    for source in cells_starting("# RUN VALIDATION"):
+    for source in cells_starting("# RUN TEST SET"):
         exec(source, ns)
     assert [c[2]["only"] for c in calls] == RUN_VALIDATION_NAMES
-    assert all(c[0] == "run_methods" and c[1][2:4] == ("validation", ns["METHODS"]) for c in calls)
+    assert all(c[0] == "run_methods" and c[1][2:4] == ("test", ns["METHODS"]) for c in calls)
     calls.clear()
     exec(cell("# OPTIONAL CUSTOM"), ns)
     exec(cell("# RUN HELD-OUT TEST"), ns)
@@ -159,7 +159,7 @@ def test_enabling_held_out_test_runs_all_methods_then_evaluates_the_test_split(n
     assert calls[1][1][2:4] == ("test", ns["NAMES"]) and "installer" in calls[1][2]
 
 
-def test_enabling_custom_method_runs_the_example_builder_on_validation(ns):
+def test_enabling_custom_method_runs_the_example_builder_on_test(ns):
     calls = []
     ns["run_method"] = lambda *a, **k: calls.append(("run", a, k))
     ns["evaluate_saved_split"] = lambda *a, **k: calls.append(("evaluate", a, k)) or {}
@@ -170,7 +170,7 @@ def test_enabling_custom_method_runs_the_example_builder_on_validation(ns):
     ns["display"] = lambda frame: None
     exec(cell("# OPTIONAL CUSTOM").replace("RUN_CUSTOM = False", "RUN_CUSTOM = True"), ns)
     (_, run_args, run_kwargs), (_, eval_args, _) = calls
-    assert run_args == ("validation", "custom", "custom_example")
+    assert run_args == ("test", "custom", "custom_example")
     assert run_kwargs["builder"] is ns["build_model"] and run_kwargs["settings"] == ns["CUSTOM_SETTINGS"]
     assert eval_args[3] == [*ns["NAMES"], "custom_example"]
 
@@ -189,6 +189,7 @@ def test_report_cells_use_package_functions_only(ns, tmp_path):
                       for name in ["quality", "efficiency", "per_class", "schedules"]},
     )
     exec(cell("# REPORT CONFIG"), ns)
+    assert ns["REPORT_SPLIT"] == "test"
     assert ns["REPORT_RUN_ROOT"] == tmp_path and ns["REPORT"]["summary"] is summary
     for source in code_cells():
         if source.startswith("show_figure_paths("):

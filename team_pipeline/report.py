@@ -180,7 +180,7 @@ def _write_report_tables(run_root, root, split, summary, per_class, baseline, ma
     return output
 
 
-def load_report_data(run_root, split="validation", names=None):
+def load_report_data(run_root, split="test", names=None):
     """Read CSV/JSON only; old generation code/environments remain reportable.
 
     Every method must have complete, matching manifests/sample rows. Old fixed
@@ -209,7 +209,7 @@ def load_report_data(run_root, split="validation", names=None):
                 evaluation=evaluation, output=output)
 
 
-def find_report_run(output_base, split="validation", current=None):
+def find_report_run(output_base, split="test", current=None):
     """The run to report: ``current`` if it has results, else the newest completed run."""
     if current is not None and (Path(current) / split / "results.csv").is_file():
         return Path(current)

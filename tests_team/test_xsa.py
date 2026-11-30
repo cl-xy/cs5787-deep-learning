@@ -210,7 +210,7 @@ def test_xsa_checkpoint_and_fixed_selection(tmp_path, monkeypatch):
 
 def test_cli_routes_fixed_selection_and_alpha_rules(tmp_path, monkeypatch):
     pairs = [[207, 10016], [360, 10017]]
-    protocol = {"splits": {"validation": pairs}}
+    protocol = {"splits": {"test": pairs}}
     config = {"device": "cpu"}
     monkeypatch.setattr(cli, "load_run", lambda args: (tmp_path, protocol, config))
     calls = []
@@ -223,7 +223,7 @@ def test_cli_routes_fixed_selection_and_alpha_rules(tmp_path, monkeypatch):
         cli.main(["run", "--output", str(tmp_path), "--method", mode, "--name", mode])
         (config_arg, pairs_arg, output), kwargs = calls[-1]
         assert config_arg is config and pairs_arg == pairs
-        assert output == tmp_path / "validation" / mode
+        assert output == tmp_path / "test" / mode
         assert kwargs["mode"] == mode and kwargs["removed"] == [4, 7]
         assert kwargs["alpha"] == (0.5 if mode == "damped" else 1.0)
         assert kwargs["model_transform"] is None
@@ -272,7 +272,7 @@ def test_extended_metrics_disabled_exports_lpips_without_optional_packages(tmp_p
     # Disabled extras must never import TPIPS or Clean-FID.
     monkeypatch.setitem(sys.modules, "tpips", None)
     monkeypatch.setitem(sys.modules, "cleanfid", None)
-    cli.main(["extended", "--no-clip", "--output", str(tmp_path), "--split", "validation", "--names", *names])
+    cli.main(["extended", "--no-clip", "--split", "validation", "--output", str(tmp_path), "--split", "validation", "--names", *names])
     assert len(summary) == len(names)
     pd.testing.assert_frame_equal(pd.read_csv(split_root / "results.csv"),
                                   pd.read_csv(split_root / "results_extended.csv"))
@@ -388,7 +388,7 @@ def test_imagenet_reference_build_reuse_and_fid(tmp_path, monkeypatch):
     references = tmp_path / "refs"
     with pytest.raises(ValueError, match="outside"):
         em.build_imagenet_reference(split_root, split_root, images_per_class=2)
-    cli.main(["fid-reference", "--output", str(tmp_path / "run"), "--reference-root", str(references),
+    cli.main(["fid-reference", "--output", str(tmp_path / "run"), "--split", "validation", "--reference-root", str(references),
               "--images-per-class", "2"])
     folder = next(references.iterdir())
     files = sorted(p.name for p in folder.glob("*.png"))
@@ -418,7 +418,7 @@ def test_imagenet_reference_build_reuse_and_fid(tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, "cleanfid.features",
                         SimpleNamespace(build_feature_extractor=lambda *a, **k: object()))
     with pytest.warns(UserWarning, match="Small-sample"):
-        cli.main(["extended", "--no-clip", "--output", str(tmp_path / "run"), "--names", *names,
+        cli.main(["extended", "--no-clip", "--split", "validation", "--output", str(tmp_path / "run"), "--names", *names,
                   "--fid-reference-dir", str(folder)])
     result = pd.read_csv(split_root / "results_extended.csv")
     assert result["fid"].notna().all()

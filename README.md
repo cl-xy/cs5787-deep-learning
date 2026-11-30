@@ -65,7 +65,8 @@ calibration images instead.
 - **Classes:** the ten Imagenette classes, identified by their ImageNet ids (0, 217,
   482, 491, 497, 566, 569, 571, 574, 701).
 - **Splits:** disjoint seeds for calibration (20 images), validation (20 per method) and
-  a held-out test split (30 per class, 300 per method).
+  a test split (30 per class, 300 per method). All experiments now use test pairs;
+  calibration remains separate, and validation pairs are retained for compatibility.
 - **Sampling:** identical for every method: 50 ancestral steps, classifier-free guidance
   scale 4, FP32 and deterministic kernels, with the DiT commit, checkpoint hash and VAE
   revision all pinned.
@@ -81,11 +82,11 @@ calibration images instead.
   deviations are saved in `results_extended.csv`, per-image scores in
   `paired_metrics_extended.csv`, and Section 12 includes them in tables and plots.
 - **FID (optional, off by default):** Set `ENABLE_FID = True` in section 8 to enable
-  reference preparation and evaluation for validation and held-out test. With it off,
+  reference preparation and evaluation for the test-set study. With it off,
   reference downloads, Clean-FID installation and FID computation are skipped. Clean-FID compares against 5,000 real images, 500 per class from the
   Imagenette v2
   training split. These are downloaded once through torchvision (about 1.5 GB) and
-  center-cropped to 256. With 20 validation images, FID is exploratory.
+  center-cropped to 256. These small-sample FID measurements are exploratory.
 - **TPIPS (optional, off by default):** aspect-wise distance (overall, shape, texture)
   from the original images.
 - **Efficiency:** unique parameters, checkpoint size, block evaluations per forward pass
@@ -103,20 +104,20 @@ Run the sections in order:
 | 4 Configure | device (CUDA, then Apple MPS, then CPU), pinned DiT source, run folder | No |
 | 5 Prepare | checkpoint download and hash check; records protocol, code and environment | No |
 | 6 Select blocks | fixed `[4, 7]`, or calibration profiling | Optional |
-| 7A–7E Validation | one cell per method, 20 images each | Yes |
+| 7A–7E Test | one cell per method, 300 images each | Yes |
 | 8 Evaluation | paired LPIPS, both CLIP cosines, optional Clean-FID/reference preparation, comparison grid | No |
 | 9 Custom method | optional member-defined method | Yes |
-| 10 Held-out test | 300 images per method; off until `RUN_HELD_OUT_TEST = True` | Yes |
+| 10 Optional test resume | resume the same test runs; off until `RUN_HELD_OUT_TEST = True` | Yes |
 | 11 Export | zip the run folder | No |
 | 12 Report | plots and tables from a completed run, without rerunning anything | No |
 
 - **Where outputs go:** each run is written to `team_runs/<member>_<timestamp>/`. Inside
-  it, `validation/` and `test/` hold manifests, per-image measurements, FP32 tensors,
+  it, `test/` holds manifests, per-image measurements, FP32 tensors,
   PNGs, `results.csv` and `results_extended.csv`.
 - **Resuming:** set `RESUME_RUN` in section 4 to reopen a run. Completed method folders
   are never overwritten.
-- **Choosing settings:** use only the validation split. The held-out test takes about 3.2
-  hours of sampling for all five methods on Apple MPS.
+- **Study split:** comparisons and selection now use test data. Treat these as exploratory
+  results, not an independent held-out estimate. Calibration uses its own disjoint seeds.
 
 ## Other tools in the repository
 
@@ -129,7 +130,7 @@ the main experiments.
 | --- | --- |
 | [xsa_method/](xsa_method/) | XSA method package used by the notebook and the CLI: attention, schedules, checkpoints, selection and `bind_runner` method routing |
 | [team_pipeline/](team_pipeline/) | shared pipeline used by the notebook and the command line: protocol and Imagenette classes (`data.py`), device/determinism helpers (`runtime.py`), profiling (`profiling.py`), sampling and `run_variant` (`sampling.py`), LPIPS evaluation (`evaluation.py`), Clean-FID/TPIPS and the Imagenette reference (`extended_metrics.py`, `imagenette.py`), report tables and figures (`report.py`), run preparation (`runs.py`), run fingerprint (`provenance.py`), notebook display helpers (`notebook.py`), FID/CLIP (`metrics.py`), CLI (`cli.py`). `experiment.py` only re-exports these for older imports |
-| [loop_compression/](loop_compression/) | window looping (Chen et al., arXiv 2605.23872): loop a kept subset of a contiguous block window K times with naive, damped or anchored updates; sensitivity screening, validation driver, final benchmark |
+| [loop_compression/](loop_compression/) | window looping (Chen et al., arXiv 2605.23872): loop a kept subset of a contiguous block window K times with naive, damped or anchored updates; sensitivity screening, test-set selection driver, frozen-config benchmark |
 | [DiT_Layer_Looping_GCP.ipynb](DiT_Layer_Looping_GCP.ipynb) | Colab/GCP entry point for the command-line pipeline, window-looping smoke tests and the original pilot; imports `team_pipeline` |
 | [tests_team/](tests_team/), [tests_loop/](tests_loop/) | CPU tests with tiny models, no downloads |
 | `third_party/DiT` | official DiT source (git submodule, pinned commit) |
@@ -146,11 +147,11 @@ pip install -r requirements-mac.txt   # on CUDA machines, keep your CUDA build o
 RUN=team_runs/pilot
 python -m team_pipeline.cli prepare --output $RUN
 python -m team_pipeline.cli select  --output $RUN --removed 4 7
-python -m team_pipeline.cli run --output $RUN --split validation --method original --name original
-python -m team_pipeline.cli run --output $RUN --split validation --method xsa_reuse --name member4_xsa_reuse
-python -m team_pipeline.cli evaluate --output $RUN --split validation --names original member4_xsa_reuse
+python -m team_pipeline.cli run --output $RUN --split test --method original --name original
+python -m team_pipeline.cli run --output $RUN --split test --method xsa_reuse --name member4_xsa_reuse
+python -m team_pipeline.cli evaluate --output $RUN --split test --names original member4_xsa_reuse
 
-# Window looping: sensitivity screening -> validation -> frozen final benchmark
+# Window looping: calibration sensitivity screening -> test-set selection -> frozen-config benchmark
 python -m loop_compression.sensitivity windows --output $RUN
 python -m loop_compression.drive validate --output $RUN
 python -m loop_compression.drive freeze   --output $RUN
@@ -183,7 +184,7 @@ python -m team_pipeline.ablation report --output "$RUN"
 ```
 
 `sweep` profiles intact calibration trajectories and removes each of the 28 blocks
-independently on validation pairs. `rules` fixes R=1: A removes minimum normalized
+independently on test pairs (the default for all ablation commands). `rules` fixes R=1: A removes minimum normalized
 feature change; B has two variants: `B_before_max_delta` removes the immediate
 predecessor and `B_after_max_delta` removes the immediate successor of the
 largest feature change among blocks with that neighbor. Thus block 0 cannot
@@ -193,11 +194,11 @@ C removes the lower center of each depth third
 layer reuse and use the intact DiT with identical class/seed/noise pairs as reference.
 Each study evaluates paired LPIPS and CLIP image–text and image–image cosine scores.
 
-Artifacts live under `ablations/{sweep,rules}/validation/`, separate from the main
+Artifacts live under `ablations/{sweep,rules}/test/`, separate from the main
 method comparison, with dedicated calibration under `ablations/profile/`. Plans
 are immutable. Rerunning skips complete, matching variants; incomplete variants
-must be moved aside before retrying. `rules --split test` uses the same calibration
-selection on held-out pairs. Full inference and first-use metric downloads can be
+must be moved aside before retrying. All A/B feature-change choices still come from the calibration split.
+Use `--split validation` explicitly for a separate validation study instead. Full inference and first-use metric downloads can be
 expensive; none of these studies runs by default.
 
 The sweep exports a block-aligned CSV and PNG/PDF versions of delta versus LPIPS,
@@ -205,7 +206,7 @@ block position versus LPIPS, and a combined two-row heatmap. Depth thirds are
 10/9/9 for 28 blocks (boundaries at 9.5 and 18.5); the heatmap uses separate color
 scales and annotates raw values. `report` redraws figures from saved artifacts.
 
-After the validation sweep, run cumulative top-R removal (no looping):
+After the test sweep, run cumulative top-R removal (no looping):
 
 ```bash
 python -m team_pipeline.ablation topk --output "$RUN" --counts 1 2 3 4 6 8 12 16 20 24 28
@@ -213,11 +214,14 @@ python -m team_pipeline.ablation topk --output "$RUN" --counts 1 2 3 4 6 8 12 16
 
 Omit `--counts` to evaluate every R from 1 through 28. This deliberately removes
 **lowest** single-block LPIPS first (the least perceptually disruptive blocks);
-ranking is frozen once from validation and ties favor smaller block indices.
+ranking is frozen once from the sweep on the selected split and ties favor smaller block indices.
 Each R removes a prefix of that same ranking; it does not rerank combinations.
-`--split test` reuses the validation ranking on held-out pairs.
+The sweep, ranking, and cumulative evaluation now use the test set by default.
+Because selection and evaluation use the same test pairs, this is exploratory
+and should not be reported as an independent held-out estimate.
 
-`ablations/topk/` records the ranking and per-split frozen plans. Each split's
+`ablations/topk/<split>/ranking.json` records the ranking beside that split's frozen plan;
+rankings from different splits are kept separate. Each split's
 `analysis/` contains LPIPS and both CLIP curves including the intact R=0 baseline,
 a metrics CSV with adjacent LPIPS increase per additional removed block, and
 `largest_lpips_rise.json`. The largest positive slope is an exploratory candidate

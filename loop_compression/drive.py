@@ -1,10 +1,10 @@
-"""Validation driver: run the shortlist through the SHARED runner and freeze one config per budget.
+"""Test-set study driver: run the shortlist through the SHARED runner and freeze one config per budget.
 
     python -m loop_compression.drive validate --output team_runs/main
     python -m loop_compression.drive freeze   --output team_runs/main
 
-Selection uses validation LPIPS only. The driver cannot run or read the test and
-fid splits; those are produced later with the frozen configs by ``final``.
+Selection and evaluation use test LPIPS. This is exploratory, not an independent
+held-out evaluation. The legacy command name ``validate`` is retained for compatibility.
 Each variant is a separate ``team_pipeline.cli run`` process, so a crash loses at
 most one variant and finished folders are skipped on rerun.
 """
@@ -21,14 +21,14 @@ import sys
 import numpy as np
 import pandas as pd
 
-SELECTION_SPLIT = "validation"
-FORBIDDEN_SPLITS = {"test", "fid"}
+SELECTION_SPLIT = "test"
+FORBIDDEN_SPLITS = {"validation", "fid"}
 METHOD = "loop_compression.method:build_model"
 
 
 def check_split(split):
     if split in FORBIDDEN_SPLITS:
-        raise ValueError(f"Settings are selected on validation only; '{split}' is reserved for frozen configs")
+        raise ValueError(f"Settings are selected on test only; '{split}' is not the study split")
     if split != SELECTION_SPLIT:
         raise ValueError(f"Unknown selection split: {split}")
     return split
@@ -54,7 +54,7 @@ def build_command(output, entry, config_dir, split, limit=None, stride=1):
 
 
 def run_command(output, entry, config_dir, split=SELECTION_SPLIT, limit=None, stride=1):
-    """Selection-time command: validation only."""
+    """Selection-time command: test only."""
     check_split(split)
     return build_command(output, entry, config_dir, split, limit=limit, stride=stride)
 
@@ -160,10 +160,10 @@ def paired_difference(paired, a, b, resamples=5000, seed=0):
 
 
 def select_frozen(results, paired, entries):
-    """One looped config per budget, by validation LPIPS, with its baselines.
+    """One looped config per budget, by test LPIPS, with its baselines.
 
     Returns {budget: {...}}. ``loop_beats_removal`` compares the chosen loop with the
-    STRONGEST equal-parameter removal baseline on validation (lowest LPIPS); the
+    STRONGEST equal-parameter removal baseline on test (lowest LPIPS); the
     bootstrap interval shows whether that difference is distinguishable from noise.
     """
     check_split(SELECTION_SPLIT)
@@ -184,7 +184,7 @@ def select_frozen(results, paired, entries):
         def describe(entry):
             row = table.loc[entry["name"]]
             return dict(name=entry["name"], role=entry["role"], settings=entry.get("settings"),
-                        removed=entry.get("removed"), validation_lpips=float(row.lpips_mean),
+                        removed=entry.get("removed"), selection_split=SELECTION_SPLIT, selection_lpips=float(row.lpips_mean),
                         unique_parameters=int(row.unique_parameters),
                         dit_sampling_GFLOPs=None if pd.isna(row.dit_sampling_GFLOPs) else float(row.dit_sampling_GFLOPs))
 
@@ -198,7 +198,7 @@ def select_frozen(results, paired, entries):
             equal_parameters=bool(table.loc[best_loop["name"], "unique_parameters"]
                                   == table.loc[best_removal["name"], "unique_parameters"]))
     if not frozen:
-        raise ValueError("No budget has both a looped and a removal result on validation")
+        raise ValueError("No budget has both a looped and a removal result on test")
     return frozen
 
 
@@ -214,8 +214,8 @@ def freeze(args):
     path.write_text(json.dumps(frozen, indent=2, allow_nan=False) + "\n")
     for budget, item in frozen.items():
         diff = item["loop_minus_removal_lpips"]
-        print(f"budget {budget}: loop {item['loop']['name']} LPIPS {item['loop']['validation_lpips']:.3f} vs "
-              f"removal {item['strongest_removal']['name']} {item['strongest_removal']['validation_lpips']:.3f}; "
+        print(f"budget {budget}: loop {item['loop']['name']} LPIPS {item['loop']['selection_lpips']:.3f} vs "
+              f"removal {item['strongest_removal']['name']} {item['strongest_removal']['selection_lpips']:.3f}; "
               f"paired diff {diff['mean']:+.3f} [{diff['ci95_low']:+.3f}, {diff['ci95_high']:+.3f}] "
               f"-> {'LOOP BEATS removal' if item['loop_beats_removal'] else 'no reliable win over removal'}")
     print(f"Wrote {path}")
@@ -230,7 +230,7 @@ def main(argv=None):
         sub.add_argument("--shortlist", help="default: <output>/profile/sensitivity/shortlist.json")
         sub.add_argument("--budgets", type=int, nargs="+")
         if name == "validate":
-            sub.add_argument("--limit", type=int, help="smoke runs: first N validation pairs only")
+            sub.add_argument("--limit", type=int, help="smoke runs: first N test pairs only")
             sub.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
     {"validate": validate, "freeze": freeze}[args.command](args)

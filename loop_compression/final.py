@@ -6,7 +6,7 @@
     python -m loop_compression.final report --output team_runs/main
 
 Nothing here selects settings. It reads ``frozen_configs.json`` (written from
-validation by ``drive freeze``) and refuses to run if it is missing. Latency is
+test data by ``drive freeze``; exploratory selection) and refuses to run if it is missing. Latency is
 measured on the Mac MPS device and is labelled as such; never pool it with CUDA.
 Close other GPU/CPU-heavy work during ``test``, ``timing`` and ``fid``.
 """
@@ -45,7 +45,8 @@ def load_frozen(output, budgets=None, extras=False):
             seen.add(item["name"])
             entries.append(dict(name=item["name"], role=role, budget=int(budget),
                                 settings=item.get("settings"), removed=item.get("removed"),
-                                validation_lpips=item["validation_lpips"]))
+                                selection_split=item.get("selection_split", "validation"),
+                                selection_lpips=item.get("selection_lpips", item.get("validation_lpips"))))
     if not entries:
         raise ValueError("No frozen configurations for the requested budgets")
     return entries

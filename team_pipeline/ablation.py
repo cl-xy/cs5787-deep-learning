@@ -138,25 +138,23 @@ def run_study(args):
                            'a new run, then restart the kernel; no sampling was started.')
     root, protocol, config = load_run(args)
     if args.study == 'report':
-        return write_ablation_report(root / 'ablations/profile', root / 'ablations/sweep/validation')
+        return write_ablation_report(root / 'ablations/profile', root / 'ablations/sweep' / args.split)
     profile, scores = study_profile(root, config, protocol['splits']['calibration'])
     evidence = scores[['block', 'mean_feature_change']].to_dict('records')
     if args.study == 'sweep':
-        if args.split != 'validation':
-            raise ValueError('Single-block ranking sweep uses validation only')
         plan = {f'remove_{i:02d}': [i] for i in range(len(scores))}
     elif args.study == 'topk':
-        sweep_root = root / 'ablations/sweep/validation'
+        sweep_root = root / 'ablations/sweep' / args.split
         sweep = load_block_ablation(profile, sweep_root)
         reference = json.loads((sweep_root / 'original/manifest.json').read_text())
-        if (reference['config'] != config or reference['pairs'] != protocol['splits']['validation']
+        if (reference['config'] != config or reference['pairs'] != protocol['splits'][args.split]
                 or reference['shared_code_sha256'] != shared_code_hash()):
-            raise ValueError('Ranking sweep does not match this prepared validation run')
+            raise ValueError(f'Ranking sweep does not match this prepared {args.split} run')
         counts = getattr(args, 'counts', None)
         plan, ranking = top_r_plan(sweep, list(range(1, len(scores) + 1)) if counts is None else counts)
-        evidence = dict(ranking=ranking, source_split='validation', order='ascending LPIPS',
+        evidence = dict(ranking=ranking, source_split=args.split, order='ascending LPIPS',
                         scores=sweep[['block', 'lpips_mean']].to_dict('records'), config=config)
-        ranking_path = root / 'ablations/topk/ranking.json'
+        ranking_path = root / 'ablations/topk' / args.split / 'ranking.json'
         ranking_path.parent.mkdir(parents=True, exist_ok=True)
         _freeze(ranking_path, evidence)
     else:
@@ -177,7 +175,7 @@ def main(argv=None):
     parser.add_argument('study', choices=['sweep', 'rules', 'topk', 'report'])
     parser.add_argument('--output', required=True, help='Prepared run root')
     parser.add_argument('--repo', default='third_party/DiT')
-    parser.add_argument('--split', choices=['validation', 'test'], default='validation')
+    parser.add_argument('--split', choices=['validation', 'test'], default='test')
     parser.add_argument('--counts', type=int, nargs='+', help='Top-R counts; default 1 through depth')
     parser.add_argument('--keep-checkpoints', action=argparse.BooleanOptionalAction, default=False,
                         help='Retain model.pt for every variant (default: disabled)')

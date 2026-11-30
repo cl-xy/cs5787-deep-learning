@@ -61,7 +61,7 @@ def bind_runner(run_args, *, load_run, run_variant, keep_checkpoints=False):
     """Return ``run(split, method, name, *, alpha=None, builder=None, settings=None)``.
 
     Fixes the run, the shared pipeline functions and the checkpoint policy once, so a
-    notebook can call ``run("validation", "loop", "member2_loop")`` without globals.
+    notebook can call ``run("test", "loop", "member2_loop")`` without globals.
     """
     def run(split, method, name, *, alpha=None, builder=None, settings=None):
         return run_method(run_args, split, method, name, load_run=load_run,

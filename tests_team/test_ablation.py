@@ -131,14 +131,16 @@ def test_top_r_report_includes_baseline_and_adjacent_slopes(tmp_path):
     assert json.loads((tmp_path / 'largest_lpips_rise.json').read_text())['R'] == 3
 
 
-def test_sweep_rules_and_top_r_end_to_end_with_tiny_models(tiny_run, monkeypatch):
+@pytest.mark.parametrize('split', ['validation', 'test'])
+def test_sweep_rules_and_top_r_end_to_end_with_tiny_models(tiny_run, monkeypatch, split):
     from types import SimpleNamespace
     import torch
     from team_pipeline import ablation, extended_metrics, runs
     from team_pipeline.evaluation import compare_results
     config = dict(device='cpu', image_size=8, cfg_scale=4, sampling_steps=2)
     pairs = [[1, 10], [2, 20]]
-    protocol = {'splits': {'validation': pairs, 'calibration': [[1, 30], [2, 40]]}}
+    protocol = {'splits': {'validation': pairs, 'test': [[1, 50], [2, 60]],
+                           'calibration': [[1, 30], [2, 40]]}}
     monkeypatch.setattr(runs, 'load_run', lambda args: (tiny_run, protocol, config))
     monkeypatch.setattr(ablation, 'package_version', lambda package: 'test-encoder')
     profile = tiny_run / 'ablations/profile'
@@ -152,16 +154,20 @@ def test_sweep_rules_and_top_r_end_to_end_with_tiny_models(tiny_run, monkeypatch
         lambda images: torch.stack([images.mean((1, 2, 3)), torch.ones(len(images))], dim=1),
         lambda prompts: torch.ones(len(prompts), 2), {'model': 'tiny'}))
     for study in ['sweep', 'rules', 'topk']:
-        result = ablation.run_study(SimpleNamespace(study=study, split='validation', counts=[1, 2, 4]))
+        result = ablation.run_study(SimpleNamespace(study=study, split=split, counts=[1, 2, 4]))
         assert {'lpips_mean', 'clip_image_text_cosine_mean',
                 'clip_image_image_cosine_mean'} <= set(result.columns)
         assert result.loc[result.variant == 'original', 'lpips_mean'].item() == 0
     assert result.block_evaluations_per_forward.tolist() == [4, 3, 2, 0]
-    ranking = json.loads((tiny_run / 'ablations/topk/ranking.json').read_text())
-    assert ranking['source_split'] == 'validation'
+    ranking = json.loads((tiny_run / 'ablations/topk' / split / 'ranking.json').read_text())
+    assert ranking['source_split'] == split
     assert ranking['order'] == 'ascending LPIPS'
     assert ranking['ranking'] == [0, 1, 2, 3]  # equal single-removal scores: stable ties
-    assert (tiny_run / 'ablations/sweep/validation/analysis/block_ablation_heatmap.png').exists()
+    assert (tiny_run / 'ablations/sweep' / split / 'analysis/block_ablation_heatmap.png').exists()
+    manifest = json.loads((tiny_run / 'ablations/topk' / split / 'original/manifest.json').read_text())
+    assert manifest['pairs'] == protocol['splits'][split]
+    report = ablation.run_study(SimpleNamespace(study='report', split=split))
+    assert len(report) == 4
 
 
 def test_missing_clip_dependency_fails_before_loading_run(monkeypatch):
@@ -203,3 +209,20 @@ def test_before_and_after_max_delta_select_adjacent_blocks(deltas, before, after
     plan = single_removal_plan(scores)
     assert plan['B_before_max_delta'] == [before]
     assert plan['B_after_max_delta'] == [after]
+
+
+def test_shared_cli_generates_and_evaluates_test_pairs_by_default(tiny_run, monkeypatch):
+    from team_pipeline import cli, evaluation
+    config = dict(device='cpu', image_size=8, cfg_scale=4, sampling_steps=2)
+    pairs = [[1, 50], [2, 60]]
+    protocol = {'splits': {'validation': [[1, 10], [2, 20]], 'test': pairs}}
+    monkeypatch.setattr(cli, 'load_run', lambda args: (tiny_run, protocol, config))
+    cli.main(['run', '--output', str(tiny_run), '--method', 'original', '--name', 'original'])
+    manifest = json.loads((tiny_run / 'test/original/manifest.json').read_text())
+    assert manifest['pairs'] == pairs
+    monkeypatch.setattr(cli, 'compare_results', lambda root, names:
+                        evaluation.compare_results(root, names, metric=lambda x, y: (x-y).square().mean()))
+    cli.main(['evaluate', '--output', str(tiny_run), '--names', 'original'])
+    results = pd.read_csv(tiny_run / 'test/results.csv')
+    assert results.lpips_mean.tolist() == [0.0]
+    assert (tiny_run / 'test/comparison_grid.png').is_file()
