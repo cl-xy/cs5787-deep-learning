@@ -11,6 +11,24 @@ from matplotlib.figure import Figure
 from .evaluation import check_manifests_consistent
 
 
+def find_ablation_report_run(output_base, split='validation', current=None):
+    """Prefer the current saved sweep, otherwise the newest available sweep."""
+    def has_inputs(root):
+        return ((root / 'ablations/profile/block_scores.csv').is_file()
+                and (root / 'ablations/sweep' / split / 'results.csv').is_file())
+
+    if current is not None and has_inputs(Path(current)):
+        return Path(current)
+    candidates = [root for root in Path(output_base).glob('*') if has_inputs(root)]
+    if not candidates:
+        raise FileNotFoundError(
+            f'No saved {split} ablation sweep found under {output_base}. '
+            'Set ABLATION_REPORT_RUN_ROOT to a saved ablation run, '
+            'or complete the section 13 block sweep first.')
+    return max(candidates, key=lambda root:
+               (root / 'ablations/sweep' / split / 'results.csv').stat().st_mtime_ns)
+
+
 def load_block_ablation(profile_root, split_root):
     """Join by original block ID, requiring a complete, finite removal-only sweep."""
     root = Path(split_root)
@@ -57,7 +75,14 @@ def plot_feature_change_vs_lpips(frame, output):
     """Each point is one block; LPIPS compares its removal with intact DiT."""
     fig = Figure(figsize=(8, 6), layout='constrained')
     ax = fig.subplots()
-    ax.scatter(frame.mean_feature_change, frame.lpips_mean)
+    for mask, color, label in (
+        (frame.block <= 9, 'tab:blue', 'Early blocks (0–9)'),
+        ((frame.block > 9) & (frame.block < 19), 'tab:orange', 'Middle blocks (10–18)'),
+        (frame.block >= 19, 'tab:green', 'Late blocks (19+)'),
+    ):
+        subset = frame.loc[mask]
+        ax.scatter(subset.mean_feature_change, subset.lpips_mean, color=color, label=label)
+    ax.legend(title='Zero-based block IDs')
     for row in frame.itertuples():
         ax.annotate(str(row.block), (row.mean_feature_change, row.lpips_mean),
                     xytext=(4, 4), textcoords='offset points', fontsize=8)
@@ -65,6 +90,75 @@ def plot_feature_change_vs_lpips(frame, output):
            ylabel='Paired LPIPS vs intact DiT after removal',
            title='Single-block removal: feature change vs perceptual deviation')
     return _save(fig, output, 'feature_change_vs_lpips')
+
+
+def write_block_group_ols(frame, output):
+    """Fit unweighted OLS with intercept to block means; export separate plots."""
+    from scipy.stats import t
+
+    rows = []
+    fits = []
+    for group, mask, color in (
+        ('early', frame.block <= 9, 'tab:blue'),
+        ('middle', (frame.block > 9) & (frame.block < 19), 'tab:orange'),
+        ('late', frame.block >= 19, 'tab:green'),
+    ):
+        subset = frame.loc[mask].sort_values('block')
+        x = subset.mean_feature_change.to_numpy(dtype=float)
+        y = subset.lpips_mean.to_numpy(dtype=float)
+        if not np.isfinite(x).all() or not np.isfinite(y).all():
+            raise ValueError(f'{group}: feature changes and LPIPS must be finite')
+        if len(x) < 2 or np.unique(x).size < 2:
+            raise ValueError(f'{group}: OLS requires at least two distinct feature changes')
+        # Centering gives the OLS slope with an independently estimated intercept.
+        centered_x = x - x.mean()
+        slope = float(centered_x @ (y - y.mean()) / (centered_x @ centered_x))
+        intercept = float(y.mean() - slope * x.mean())
+        residual_ss = float(np.sum((y - (intercept + slope * x)) ** 2))
+        total_ss = float(np.sum((y - y.mean()) ** 2))
+        r_squared = 1 - residual_ss / total_ss if total_ss > 0 else np.nan
+        # Classical two-sided Student-t intervals, with n - 2 residual degrees
+        # of freedom (independent, homoskedastic normal errors assumed).
+        df_resid = len(x) - 2
+        slope_margin = intercept_margin = np.nan
+        if df_resid > 0:
+            residual_variance = residual_ss / df_resid
+            sxx = float(centered_x @ centered_x)
+            critical = float(t.ppf(0.975, df_resid))
+            slope_margin = critical * np.sqrt(residual_variance / sxx)
+            intercept_margin = critical * np.sqrt(
+                residual_variance * (1 / len(x) + x.mean() ** 2 / sxx))
+        rows.append(dict(group=group, n_blocks=len(x), intercept=intercept,
+                         slope=slope, r_squared=r_squared, df_resid=df_resid,
+                         slope_ci95_lower=slope - slope_margin,
+                         slope_ci95_upper=slope + slope_margin,
+                         intercept_ci95_lower=intercept - intercept_margin,
+                         intercept_ci95_upper=intercept + intercept_margin))
+        fits.append((subset, color, rows[-1]))
+
+    for subset, color, fit in fits:
+        fig = Figure(figsize=(8, 6), layout='constrained')
+        ax = fig.subplots()
+        ax.scatter(subset.mean_feature_change, subset.lpips_mean, color=color)
+        x_line = np.linspace(subset.mean_feature_change.min(),
+                             subset.mean_feature_change.max(), 100)
+        ax.plot(x_line, fit['intercept'] + fit['slope'] * x_line,
+                color=color, linestyle=':', linewidth=2, label='OLS fit')
+        for row in subset.itertuples():
+            ax.annotate(str(row.block), (row.mean_feature_change, row.lpips_mean),
+                        xytext=(4, 4), textcoords='offset points', fontsize=8)
+        r_label = (f"$R^2 = {fit['r_squared']:.3f}$" if np.isfinite(fit['r_squared'])
+                   else '$R^2$ undefined (constant LPIPS)')
+        ax.text(0.97, 0.03, r_label, transform=ax.transAxes, ha='right', va='bottom',
+                bbox=dict(facecolor='white', edgecolor='none', alpha=0.85))
+        ax.set(xlabel='Mean normalized feature change Δ (calibration)',
+               ylabel='Paired LPIPS vs intact DiT after removal',
+               title=f"{fit['group'].capitalize()} blocks {subset.block.min()}–{subset.block.max()} (zero based)")
+        ax.legend(loc='upper left')
+        _save(fig, output, f"feature_change_vs_lpips_ols_{fit['group']}")
+    table = pd.DataFrame(rows)
+    table.to_csv(Path(output) / 'block_group_ols.csv', index=False)
+    return table
 
 
 def depth_partitions(depth):

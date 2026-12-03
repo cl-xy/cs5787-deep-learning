@@ -226,3 +226,32 @@ def test_shared_cli_generates_and_evaluates_test_pairs_by_default(tiny_run, monk
     results = pd.read_csv(tiny_run / 'test/results.csv')
     assert results.lpips_mean.tolist() == [0.0]
     assert (tiny_run / 'test/comparison_grid.png').is_file()
+
+
+def test_group_ols_recovers_known_fits_and_plot_annotations(tmp_path):
+    from unittest.mock import patch
+    frame = pd.DataFrame(dict(
+        block=[0, 1, 2, 10, 11, 18, 19, 20, 21],
+        mean_feature_change=[0., 1., 2.] * 3,
+        lpips_mean=[2., 3., 7., 1., 3., 5., 5., 4., 3.]))
+    with patch.object(report, '_save', wraps=report._save) as save:
+        table = report.write_block_group_ols(frame, tmp_path)
+        assert table.group.tolist() == ['early', 'middle', 'late']
+        assert table.slope.tolist() == pytest.approx([2.5, 2., -1.])
+        assert table.intercept.tolist() == pytest.approx([1.5, 1., 5.])
+        assert table.r_squared.tolist() == pytest.approx([25 / 28, 1., 1.])
+        for call in save.call_args_list:
+            ax = call.args[0].axes[0]
+            assert ax.lines[0].get_linestyle() == ':'
+            label = ax.texts[-1]
+            assert label.get_position() == (0.97, 0.03)
+            assert label.get_ha() == 'right'
+    assert (tmp_path / 'block_group_ols.csv').is_file()
+
+
+def test_group_ols_handles_constant_predictor(tmp_path):
+    frame = pd.DataFrame(dict(block=[0, 1, 10, 11, 19, 20],
+                              mean_feature_change=[1.] * 6,
+                              lpips_mean=[1., 2.] * 3))
+    with pytest.raises(ValueError, match='distinct'):
+        report.write_block_group_ols(frame, tmp_path)
