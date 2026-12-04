@@ -81,18 +81,26 @@ def test_schedule_restored_after_error():
             raise RuntimeError("test")
     assert m.blocks is original
 
-def test_damped_notebook_embeds_standalone_definitions():
+def test_damped_notebook_imports_shared_denoising_analysis():
+    import ast
     import json
-    a = definitions()
-    for name in ("Damped",):
-        n = json.loads((ROOT / f"DiT_Layer_Looping_{name}_colab.ipynb").read_text())
-        cells = ["".join(c["source"]) for c in n["cells"] if c["cell_type"] == "code"]
-        assert (ROOT / "denoising_analysis.py").read_text() in cells
+
+    notebook = json.loads((ROOT / "DiT_Layer_Looping_Damped_colab.ipynb").read_text())
+    cell = next(c for c in notebook["cells"] if c["id"] == "denoising-analysis-1")
+    imports = [node for node in ast.parse("".join(cell["source"])).body
+               if isinstance(node, ast.ImportFrom) and node.module == "denoising_analysis"]
+    assert len(imports) == 1
+    analysis = definitions()
+    for name in ["analysis_schedules", "run_denoising_analysis", "save_denoising_analysis",
+                 "plot_denoising_analysis"]:
+        assert any(alias.name == name for alias in imports[0].names)
+        assert callable(getattr(analysis, name))
 
 
 def test_real_respaced_sampler_trajectory_and_plot(tmp_path, monkeypatch):
-    import sys
-    monkeypatch.syspath_prepend(str(ROOT / 'third_party' / 'DiT'))
+    import os
+    repo = Path(os.environ.get("DIT_TEST_REPO", ROOT / "third_party" / "DiT"))
+    monkeypatch.syspath_prepend(str(repo))
     from diffusion import create_diffusion
     import matplotlib
     matplotlib.use('Agg')

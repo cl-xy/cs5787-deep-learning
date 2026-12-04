@@ -1,24 +1,3 @@
-<<<<<<< HEAD
-"""Clean-FID and optional TPIPS on top of the saved LPIPS evaluation."""
-import gc
-import hashlib
-import importlib.metadata
-import json
-import numpy as np
-import pandas as pd
-import re
-import subprocess
-import sys
-import torch
-import warnings
-from pathlib import Path
-
-from .evaluation import evaluate_split
-from .imagenette import prepare_imagenette_reference
-
-
-def _extra_version(package):
-=======
 """Optional extra metrics on a finished, LPIPS-evaluated split: Clean-FID and TPIPS.
 
 Run after ``python -m team_pipeline.cli evaluate`` has written ``results.csv`` and
@@ -192,15 +171,12 @@ def build_imagenet_reference(split_root, output_root="fid_references", images_pe
 
 
 def package_version(package):
->>>>>>> c3729fdd40e492864f8b70dae1a4ff430c535d85
     try:
         return importlib.metadata.version(package)
     except importlib.metadata.PackageNotFoundError:
         return "not-installed"
 
 
-<<<<<<< HEAD
-=======
 def required_extra_packages(fid_enabled, tpips_factors):
     """Optional packages still missing for the requested metrics (pip names)."""
     missing = []
@@ -211,7 +187,6 @@ def required_extra_packages(fid_enabled, tpips_factors):
     return missing
 
 
->>>>>>> c3729fdd40e492864f8b70dae1a4ff430c535d85
 def _extra_read_image(path, size):
     image = torch.load(path, map_location="cpu", weights_only=True)
     if (not isinstance(image, torch.Tensor) or image.shape != (1, 3, size, size)
@@ -221,46 +196,22 @@ def _extra_read_image(path, size):
     return image.detach().float().clamp(-1, 1)
 
 
-<<<<<<< HEAD
-def _extra_read_artifacts(root, names):
-    """Validate paired inputs using the existing manifests, samples and LPIPS CSVs."""
-    names = list(names)
-=======
 def _check_variant_names(names):
->>>>>>> c3729fdd40e492864f8b70dae1a4ff430c535d85
     if not names or len(set(names)) != len(names):
         raise ValueError("Use nonempty, unique variant names")
     if any(not isinstance(n, str) or Path(n).name != n or n in {".", "..", ""} for n in names):
         raise ValueError("Each variant name must be a single folder name")
-<<<<<<< HEAD
-=======
 
 
 def _extra_read_artifacts(root, names):
     """Validate paired inputs using the existing manifests, samples and LPIPS CSVs."""
     names = list(names)
     _check_variant_names(names)
->>>>>>> c3729fdd40e492864f8b70dae1a4ff430c535d85
     summary = pd.read_csv(root / "results.csv")
     paired = pd.read_csv(root / "paired_metrics.csv")
     if summary["variant"].duplicated().any():
         raise ValueError("Duplicate variants in results.csv")
     baseline = json.loads((root / "original/manifest.json").read_text())
-<<<<<<< HEAD
-    pairs = baseline["pairs"]
-    if not pairs:
-        raise ValueError("Empty baseline sample list")
-    expected = pd.DataFrame([(i, *pair) for i, pair in enumerate(pairs)],
-                            columns=["index", "label", "seed"])
-    samples_by_name = {}
-    for name in dict.fromkeys(["original", *names]):
-        manifest = json.loads((root / name / "manifest.json").read_text())
-        for key in ["config", "pairs", "shared_code_sha256", "runtime"]:
-            if key not in manifest or manifest[key] != baseline.get(key):
-                raise ValueError(f"Mismatched generation {key}: {name}")
-        samples = pd.read_csv(root / name / "samples.csv")
-        if not samples[["index", "label", "seed"]].equals(expected):
-=======
     if not baseline["pairs"]:
         raise ValueError("Empty baseline sample list")
     expected = pd.DataFrame([(i, *pair) for i, pair in enumerate(baseline["pairs"])],
@@ -271,27 +222,16 @@ def _extra_read_artifacts(root, names):
         check_manifests_consistent(baseline, manifest, name)
         samples = pd.read_csv(root / name / "samples.csv")
         if not samples[SAMPLE_KEYS].equals(expected):
->>>>>>> c3729fdd40e492864f8b70dae1a4ff430c535d85
             raise ValueError(f"Incomplete or mismatched sample order: {name}")
         samples_by_name[name] = samples
         if name in names:
             rows = paired.loc[paired["variant"] == name]
-<<<<<<< HEAD
-            if not rows[["index", "label", "seed"]].reset_index(drop=True).equals(expected):
-=======
             if not rows[SAMPLE_KEYS].reset_index(drop=True).equals(expected):
->>>>>>> c3729fdd40e492864f8b70dae1a4ff430c535d85
                 raise ValueError(f"Incomplete paired_metrics.csv rows: {name}")
             result = summary.loc[summary["variant"] == name]
             if len(result) != 1 or int(result.iloc[0]["images"]) != len(expected):
                 raise ValueError(f"Missing or inconsistent results.csv entry: {name}")
     summary = summary.set_index("variant").loc[names].reset_index()
-<<<<<<< HEAD
-    paired = pd.concat([paired.loc[paired["variant"] == name] for name in names], ignore_index=True)
-    return summary, paired, baseline, samples_by_name
-
-
-=======
     paired = pd.concat([paired.loc[paired["variant"] == name] for name in names],
                        ignore_index=True)
     return summary, paired, baseline, samples_by_name
@@ -433,149 +373,25 @@ def _tpips_stage(root, names, indices, size, summary, paired, factors, columns, 
     )
 
 
->>>>>>> c3729fdd40e492864f8b70dae1a4ff430c535d85
 @torch.inference_mode()
 def evaluate_fid_tpips(split_root, names, *, fid_reference_dir=None,
                        fid_reference_description=None,
                        tpips_factors=("overall", "shape", "texture"),
                        fid_device="cpu", tpips_device="cuda:0",
-<<<<<<< HEAD
-                       fid_batch_size=16, tpips_model_path=None):
-    """Append optional metrics to separate extended CSVs; lower is better for both.
-=======
                        fid_batch_size=FID_BATCH_SIZE, tpips_model_path=None,
                        enable_clip=False, clip_device="cpu", clip_batch_size=16):
     """Append metrics to extended CSVs: FID/TPIPS lower, CLIP cosine higher.
->>>>>>> c3729fdd40e492864f8b70dae1a4ff430c535d85
 
     FID uses pooled Clean-FID Inception features against a REAL-image directory.
     Only manifest-listed image_NNNN.png files are evaluated: grids are excluded.
     TPIPS uses official embedding-model distance against matched original images,
     from saved FP32 tensors with the explicit numeric range [-1, 1]. Prompts are
-<<<<<<< HEAD
-    separate metrics. With both extras disabled, export the existing LPIPS results.
-=======
     separate metrics. With all extras disabled, export the existing LPIPS results.
->>>>>>> c3729fdd40e492864f8b70dae1a4ff430c535d85
     Install optional metric dependencies only after the base LPIPS evaluation.
     """
     root = Path(split_root).expanduser().resolve()
     names = list(names)
     factors = list(tpips_factors)
-<<<<<<< HEAD
-    if any(not isinstance(f, str) or not f.strip() for f in factors) or len(set(factors)) != len(factors):
-        raise ValueError("Use unique, nonempty TPIPS factor strings")
-    columns = ["tpips_" + re.sub(r"[^a-z0-9]+", "_", factor.lower()).strip("_") for factor in factors]
-    if len(set(columns)) != len(columns) or "tpips_" in columns:
-        raise ValueError("TPIPS factor names produce empty or colliding CSV column names")
-    summary, paired, baseline, samples_by_name = _extra_read_artifacts(root, names)
-    if fid_reference_dir is None and not factors:
-        print("FID and TPIPS disabled; exporting LPIPS results only.", flush=True)
-    indices = samples_by_name["original"]["index"].tolist()
-    size = baseline["config"]["image_size"]
-    metadata = dict(
-        generation_code_sha256=baseline["shared_code_sha256"],
-        generation_runtime=baseline["runtime"], variants=names,
-        images_per_variant=len(indices), lower_is_better=True,
-        packages={p: _extra_version(p) for p in ["torch", "torchvision", "numpy",
-                   "scipy", "clean-fid", "tpips", "transformers", "pillow"]},
-        fid=None, tpips=None,
-    )
-
-    if fid_reference_dir is not None:
-        from cleanfid import fid
-        from cleanfid.features import build_feature_extractor
-        reference = Path(fid_reference_dir).expanduser().resolve()
-        if not reference.is_dir():
-            raise FileNotFoundError(f"Real-image FID reference folder missing: {reference}")
-        if not fid_reference_description:
-            raise ValueError("Describe the FID reference dataset, class mixture, split and preprocessing")
-        if reference == root or root in reference.parents or reference in root.parents:
-            raise ValueError("FID reference must be real images outside the generated split directory")
-        extensions = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp"}
-        reference_files = sorted(p for p in reference.rglob("*") if p.is_file() and p.suffix.lower() in extensions)
-        if len(indices) < 2 or len(reference_files) < 2:
-            raise ValueError("FID needs at least two generated and two reference images")
-        if len(indices) < 2049 or len(reference_files) < 2049:
-            warnings.warn("Small-sample FID: 2048-D covariance is rank-deficient below 2049 images. "
-                          "Treat this as a noisy pilot diagnostic, not a benchmark-quality FID.", stacklevel=2)
-        generated_files = {
-            name: [root / name / f"image_{int(i):04d}.png" for i in indices]
-            for name in names
-        }
-        for files in generated_files.values():
-            for path in files:
-                if not path.is_file():
-                    raise FileNotFoundError(path)
-        model = build_feature_extractor("clean", device=torch.device(fid_device), use_dataparallel=False)
-        try:
-            def features(files):
-                values = fid.get_files_features(
-                    [str(p) for p in files], model=model, num_workers=0,
-                    batch_size=fid_batch_size, device=torch.device(fid_device), mode="clean")
-                if values.ndim != 2 or values.shape[0] != len(files) or not np.isfinite(values).all():
-                    raise ValueError("Invalid Clean-FID features")
-                return values
-
-            reference_features = features(reference_files)
-            fid_scores = {}
-            for name in names:
-                score = float(fid.fid_from_feats(features(generated_files[name]), reference_features))
-                if not np.isfinite(score):
-                    raise ValueError(f"Nonfinite FID: {name}")
-                fid_scores[name] = score
-                print(f"FID {name}: {score:.6f}", flush=True)
-            summary["fid"] = summary["variant"].map(fid_scores)
-        finally:
-            del model
-            gc.collect()
-            if torch.cuda.is_available():
-                torch.cuda.empty_cache()
-        inventory = [dict(path=str(p.relative_to(reference)), bytes=p.stat().st_size) for p in reference_files]
-        (root / "fid_reference_inventory.json").write_text(json.dumps(inventory, indent=2) + "\n")
-        metadata["fid"] = dict(
-            implementation="clean-fid", mode="clean", features="inception_v3_2048",
-            reference_dir=str(reference), reference_description=fid_reference_description,
-            reference_images=len(reference_files), generated_images=len(indices),
-            reference_inventory_sha256=hashlib.sha256(json.dumps(inventory, sort_keys=True).encode()).hexdigest(),
-            inventory_hash_scope="relative filenames and file sizes, not image content",
-            input="only manifest-listed image_NNNN.png; grids excluded", device=fid_device,
-            small_sample_pilot=len(indices) < 2049 or len(reference_files) < 2049,
-        )
-
-    if factors:
-        import tpips
-        metric = tpips.load_model("embedding", model_path=tpips_model_path, device=tpips_device)
-        metric.eval().requires_grad_(False)
-        try:
-            for name in names:
-                values = {column: [] for column in columns}
-                for i in indices:
-                    ref = _extra_read_image(root / "original" / f"image_{int(i):04d}.pt", size)
-                    image = _extra_read_image(root / name / f"image_{int(i):04d}.pt", size)
-                    for factor, column in zip(factors, columns):
-                        score = float(metric.distance(ref, image, factor=factor, value_range=(-1.0, 1.0)).item())
-                        if not np.isfinite(score):
-                            raise ValueError(f"Nonfinite TPIPS: {name}, sample={i}, factor={factor}")
-                        values[column].append(score)
-                for column, scores in values.items():
-                    paired.loc[paired["variant"] == name, column] = scores
-                    summary.loc[summary["variant"] == name, column + "_mean"] = float(np.mean(scores))
-                    summary.loc[summary["variant"] == name, column + "_std"] = float(np.std(scores, ddof=1)) if len(scores) > 1 else 0.0
-                print(f"TPIPS finished: {name}", flush=True)
-        finally:
-            del metric
-            gc.collect()
-            if torch.cuda.is_available():
-                torch.cuda.empty_cache()
-        metadata["tpips"] = dict(
-            model_type="embedding", model_path=str(tpips_model_path) if tpips_model_path else "sywang/TPIPS-Embed-Qwen3VL-8B",
-            factors=dict(zip(columns, factors)), paired_reference="original",
-            input="saved FP32 RGB tensors; TPIPS value_range=(-1,1); official model preprocessing",
-            metric="official model.distance (1 - cosine similarity)", device=tpips_device,
-            interpretation="aspect-conditioned deviation from original, not absolute generation quality",
-        )
-=======
     columns = _tpips_columns(factors)
     summary, paired, baseline, samples_by_name = _extra_read_artifacts(root, names)
     if fid_reference_dir is None and not factors and not enable_clip:
@@ -598,69 +414,77 @@ def evaluate_fid_tpips(split_root, names, *, fid_reference_dir=None,
     if enable_clip:
         metadata["clip"] = _append_clip_metrics(
             root, names, summary, paired, baseline, device=clip_device, batch_size=clip_batch_size)
->>>>>>> c3729fdd40e492864f8b70dae1a4ff430c535d85
 
     # Preserve the original LPIPS evaluation files and generation measurements.
     summary.to_csv(root / "results_extended.csv", index=False)
     paired.to_csv(root / "paired_metrics_extended.csv", index=False)
-<<<<<<< HEAD
-    (root / "evaluation_extended.json").write_text(json.dumps(metadata, indent=2, allow_nan=False) + "\n")
-=======
     write_json(root / "evaluation_extended.json", metadata)
->>>>>>> c3729fdd40e492864f8b70dae1a4ff430c535d85
     print("Saved:", root / "results_extended.csv")
     return summary
 
 
-<<<<<<< HEAD
-def evaluate_saved_split(run_args, metrics, split, names):
-    """LPIPS comparison (if missing) followed by Clean-FID / optional TPIPS for one split."""
-    from IPython.display import Image, display
+def _lpips_is_current(split_root, names):
+    """True when LPIPS outputs already exist and cover every requested variant."""
+    results = split_root / "results.csv"
+    required = [results, split_root / "paired_metrics.csv", split_root / "comparison_grid.png"]
+    return (all(path.exists() for path in required)
+            and set(names) <= set(pd.read_csv(results)["variant"]))
+
+
+def evaluate_saved_split(run_root, protocol, split, names, *, imagenette_source_root=None,
+                         imagenette_prepared_root=None, fid_real_images_per_class=500,
+                         fid_reference_dir=None, fid_reference_description=None,
+                         tpips_factors=(), fid_device="cpu", tpips_device="cpu",
+                         installer=None, metric=None, enable_fid=True, enable_clip=False,
+                         clip_device="cpu", clip_batch_size=16):
+    """LPIPS (if missing) plus optional CLIP/FID/TPIPS for ``run_root/split``.
+
+    ``enable_fid=False`` skips all FID work even with configured reference paths.
+    ``enable_clip=True`` adds both CLIP cosine metrics independently of FID.
+    FID is enabled by passing ``imagenette_source_root`` and ``imagenette_prepared_root``
+    (builds a class-matched Imagenette reference) or an existing ``fid_reference_dir``.
+    ``installer(packages)`` is called with any missing optional pip packages; without
+    it a missing package raises instead of being installed silently. Reads and writes
+    only ``run_root/split``; ``metric`` replaces LPIPS (for tests). Returns a dict with
+    ``results`` and artifact ``paths``.
+    """
     if split not in {"validation", "test"}:
         raise ValueError("Use validation or test")
-    split_root = Path(run_args.output) / split
-    results_path = split_root / "results.csv"
-    paired_path = split_root / "paired_metrics.csv"
-    grid_path = split_root / "comparison_grid.png"
-    if (not results_path.exists() or not paired_path.exists() or not grid_path.exists()
-            or not set(names).issubset(set(pd.read_csv(results_path)["variant"]))):
-        evaluate_split(run_args, split, names)
-
-    # Prepare real references once; validation and test reuse the same image set.
-    reference_dir = metrics.fid_reference_dir
-    reference_description = metrics.fid_reference_description
-    if metrics.use_imagenette_reference:
+    names = list(names)
+    run_root = Path(run_root)
+    split_root = run_root / split
+    if not _lpips_is_current(split_root, names):
+        evaluate_split(run_root, protocol, split, names, metric)
+    if not enable_fid:
+        imagenette_source_root = None
+        fid_reference_dir = None
+        fid_reference_description = None
+    if imagenette_source_root is not None:
+        if imagenette_prepared_root is None:
+            raise ValueError("Give imagenette_prepared_root with imagenette_source_root")
         baseline = json.loads((split_root / "original/manifest.json").read_text())
-        reference_dir, reference_description = prepare_imagenette_reference(
-            metrics.imagenette_source_root, metrics.imagenette_prepared_root, baseline["pairs"],
-            images_per_class=metrics.fid_real_images_per_class,
-            image_size=baseline["config"]["image_size"], seed=0,
-        )
-
-    # Install optional packages after base evaluation checks the run environment.
-    extra_packages = []
-    if reference_dir is not None and _extra_version("clean-fid") == "not-installed":
-        extra_packages.append("clean-fid")
-    if metrics.tpips_factors and _extra_version("tpips") == "not-installed":
-        extra_packages.append("tpips")
-    if extra_packages:
-        subprocess.run([sys.executable, "-m", "pip", "install", *extra_packages,
-                        "scipy<1.18"], check=True)
-
-    result = evaluate_fid_tpips(
-        split_root, names,
-        fid_reference_dir=reference_dir,
-        fid_reference_description=reference_description,
-        tpips_factors=metrics.tpips_factors,
-        fid_device=metrics.fid_device,
-        tpips_device=metrics.tpips_device,
-    )
-    display(result)
-    display(Image(filename=str(grid_path)))
-    print("Summary:", split_root / "results_extended.csv")
-    print("Per-image metrics:", split_root / "paired_metrics_extended.csv")
-    print("Evaluation settings:", split_root / "evaluation_extended.json")
-    return result
+        fid_reference_dir, fid_reference_description = prepare_imagenette_reference(
+            imagenette_source_root, imagenette_prepared_root, baseline["pairs"],
+            images_per_class=fid_real_images_per_class,
+            image_size=baseline["config"]["image_size"], seed=0)
+    # Install optional packages only after the base evaluation checked the run.
+    missing = required_extra_packages(fid_reference_dir is not None, tpips_factors)
+    if enable_clip and package_version("transformers") == "not-installed":
+        missing.append("transformers>=4.50,<5")
+    if missing:
+        if installer is None:
+            raise RuntimeError(f"Install optional metric packages first: pip install {' '.join(missing)}")
+        installer(missing)
+    results = evaluate_fid_tpips(
+        split_root, names, fid_reference_dir=fid_reference_dir,
+        fid_reference_description=fid_reference_description, tpips_factors=tpips_factors,
+        fid_device=fid_device, tpips_device=tpips_device,
+        enable_clip=enable_clip, clip_device=clip_device, clip_batch_size=clip_batch_size)
+    paths = dict(results=split_root / "results_extended.csv",
+                 paired=split_root / "paired_metrics_extended.csv",
+                 settings=split_root / "evaluation_extended.json",
+                 grid=split_root / "comparison_grid.png")
+    return dict(results=results, paths=paths)
 
 
 def preliminary_fid_available(run_root, reference_dir, split="test"):
@@ -819,67 +643,3 @@ def preliminary_fid_available(run_root, reference_dir, split="test"):
 
     print("Saved:", output / "fid_preliminary.csv")
     return pd.DataFrame(rows)
-=======
-def _lpips_is_current(split_root, names):
-    """True when LPIPS outputs already exist and cover every requested variant."""
-    results = split_root / "results.csv"
-    required = [results, split_root / "paired_metrics.csv", split_root / "comparison_grid.png"]
-    return (all(path.exists() for path in required)
-            and set(names) <= set(pd.read_csv(results)["variant"]))
-
-
-def evaluate_saved_split(run_root, protocol, split, names, *, imagenette_source_root=None,
-                         imagenette_prepared_root=None, fid_real_images_per_class=500,
-                         fid_reference_dir=None, fid_reference_description=None,
-                         tpips_factors=(), fid_device="cpu", tpips_device="cpu",
-                         installer=None, metric=None, enable_fid=True, enable_clip=False,
-                         clip_device="cpu", clip_batch_size=16):
-    """LPIPS (if missing) plus optional CLIP/FID/TPIPS for ``run_root/split``.
-
-    ``enable_fid=False`` skips all FID work even with configured reference paths.
-    ``enable_clip=True`` adds both CLIP cosine metrics independently of FID.
-    FID is enabled by passing ``imagenette_source_root`` and ``imagenette_prepared_root``
-    (builds a class-matched Imagenette reference) or an existing ``fid_reference_dir``.
-    ``installer(packages)`` is called with any missing optional pip packages; without
-    it a missing package raises instead of being installed silently. Reads and writes
-    only ``run_root/split``; ``metric`` replaces LPIPS (for tests). Returns a dict with
-    ``results`` and artifact ``paths``.
-    """
-    if split not in {"validation", "test"}:
-        raise ValueError("Use validation or test")
-    names = list(names)
-    run_root = Path(run_root)
-    split_root = run_root / split
-    if not _lpips_is_current(split_root, names):
-        evaluate_split(run_root, protocol, split, names, metric)
-    if not enable_fid:
-        imagenette_source_root = None
-        fid_reference_dir = None
-        fid_reference_description = None
-    if imagenette_source_root is not None:
-        if imagenette_prepared_root is None:
-            raise ValueError("Give imagenette_prepared_root with imagenette_source_root")
-        baseline = json.loads((split_root / "original/manifest.json").read_text())
-        fid_reference_dir, fid_reference_description = prepare_imagenette_reference(
-            imagenette_source_root, imagenette_prepared_root, baseline["pairs"],
-            images_per_class=fid_real_images_per_class,
-            image_size=baseline["config"]["image_size"], seed=0)
-    # Install optional packages only after the base evaluation checked the run.
-    missing = required_extra_packages(fid_reference_dir is not None, tpips_factors)
-    if enable_clip and package_version("transformers") == "not-installed":
-        missing.append("transformers>=4.50,<5")
-    if missing:
-        if installer is None:
-            raise RuntimeError(f"Install optional metric packages first: pip install {' '.join(missing)}")
-        installer(missing)
-    results = evaluate_fid_tpips(
-        split_root, names, fid_reference_dir=fid_reference_dir,
-        fid_reference_description=fid_reference_description, tpips_factors=tpips_factors,
-        fid_device=fid_device, tpips_device=tpips_device,
-        enable_clip=enable_clip, clip_device=clip_device, clip_batch_size=clip_batch_size)
-    paths = dict(results=split_root / "results_extended.csv",
-                 paired=split_root / "paired_metrics_extended.csv",
-                 settings=split_root / "evaluation_extended.json",
-                 grid=split_root / "comparison_grid.png")
-    return dict(results=results, paths=paths)
->>>>>>> c3729fdd40e492864f8b70dae1a4ff430c535d85

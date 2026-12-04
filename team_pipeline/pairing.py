@@ -17,11 +17,11 @@ from torch.nn import functional as F
 
 from xsa_method import ScheduledBlocks
 from .evaluation import compare_results, comparison_grid
-from .extended_metrics import _extra_version, evaluate_fid_tpips
+from .extended_metrics import package_version, evaluate_fid_tpips
 from .imagenette import prepare_imagenette_reference
 from .provenance import shared_code_hash
 from .runs import load_run
-from .runtime import _cleanup, environment, select_device, write_json
+from .runtime import cleanup, environment, select_device, write_json
 from .sampling import _prepare, calibrate, generate, run_variant
 
 
@@ -203,7 +203,7 @@ def evaluate_pairing_experiments(ctx, split='validation'):
     reference, description = prepare_imagenette_reference(
         ctx.metrics.imagenette_source_root, ctx.metrics.imagenette_prepared_root, baseline['pairs'],
         images_per_class=ctx.metrics.fid_real_images_per_class, image_size=baseline['config']['image_size'], seed=0)
-    if _extra_version('clean-fid') == 'not-installed':
+    if package_version('clean-fid') == 'not-installed':
         subprocess.run([sys.executable, '-m', 'pip', 'install', 'clean-fid', 'scipy<1.18'], check=True)
     result = evaluate_fid_tpips(split_root, names, fid_reference_dir=reference,
         fid_reference_description=description, tpips_factors=(), fid_device=ctx.metrics.fid_device)
@@ -326,7 +326,7 @@ def diagnose_pairing_experiments(ctx, split='validation', sample_index=0, sampli
         model.blocks = original_blocks
     finally:
         del model, vae, diffusion
-        _cleanup()
+        cleanup()
     # Fixed color scales across all pairings; no timing measurements use these hooks.
     attention_values = [v['map'] for v in original_attention.values()]
     attention_values += [v['map'] for a in replay_attention.values() for v in a.values()]

@@ -6,7 +6,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).parents[1]
-NOTEBOOKS = sorted(ROOT.glob("DiT_Layer_Looping*.ipynb"))
+# The separate GCP smoke notebook has two small local helpers (tested in test_notebook.py).
+NOTEBOOKS = sorted(ROOT.glob("DiT_Layer_Looping*_colab.ipynb"))
 
 
 def code_cells(path):
