@@ -19,17 +19,19 @@ from .evaluation import compare_results, comparison_grid, evaluate_split
 from .methods import ScheduledBlocks
 from .profiling import FeatureProfiler, summarize_profile
 from .provenance import shared_code_hash
+from .runs import load_run, prepare
+from .runtime import cleanup as _cleanup
 from .runtime import (cleanup, configure_dit, environment, install_mps_sampler_compatibility,
                       paired_rng, select_device, sha256, synchronize, write_json)
-from .sampling import (calibrate, checkpoint_stats, download_checkpoint, estimate_dit_flops,
+from .sampling import (_prepare, calibrate, checkpoint_stats, download_checkpoint, estimate_dit_flops,
                        generate, load_compact_checkpoint, load_model, run_variant, warmup)
 
 __all__ = [
-    "FeatureProfiler", "ScheduledBlocks", "calibrate", "checkpoint_stats", "cleanup",
+    "FeatureProfiler", "ScheduledBlocks", "_cleanup", "_prepare", "calibrate", "checkpoint_stats", "cleanup",
     "compare_results", "comparison_grid", "configure_dit", "download_checkpoint",
     "environment", "estimate_dit_flops", "evaluate_split", "generate", "initial_latent",
     "install_mps_sampler_compatibility", "load_compact_checkpoint", "load_fixed_selection",
-    "load_model", "paired_rng", "preprocess_image", "run_variant", "select_device",
+    "load_model", "load_run", "paired_rng", "prepare", "preprocess_image", "run_variant", "select_device",
     "sha256", "shared_code_hash", "summarize_profile", "synchronize", "validate_pairs",
     "warmup", "write_fixed_selection", "write_json",
 ]

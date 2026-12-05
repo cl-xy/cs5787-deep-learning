@@ -485,3 +485,369 @@ def evaluate_saved_split(run_root, protocol, split, names, *, imagenette_source_
                  settings=split_root / "evaluation_extended.json",
                  grid=split_root / "comparison_grid.png")
     return dict(results=results, paths=paths)
+
+
+def preliminary_fid_available(run_root, reference_dir, split="test", *,
+                              required_images=None, variant_names=None):
+    import hashlib
+    import json
+    from collections import Counter
+    from importlib.metadata import version
+
+    import numpy as np
+    import pandas as pd
+    import torch
+    from PIL import Image
+    from cleanfid import fid
+    from cleanfid.features import build_feature_extractor
+
+    root = Path(run_root) / split
+    reference = Path(reference_dir)
+    output = Path(run_root) / "preliminary_fid" / split
+    output.mkdir(parents=True, exist_ok=True)
+
+    baseline = json.loads((root / "original/manifest.json").read_text())
+    planned_images = len(baseline["pairs"])
+    labels = sorted({pair[0] for pair in baseline["pairs"]})
+    if required_images is not None:
+        if type(required_images) is not int or required_images < 2:
+            raise ValueError("required_images must be an integer >= 2")
+        if planned_images != required_images:
+            raise ValueError(f"Full-test evaluation requires exactly {required_images} images per method; "
+                             f"the saved {split} protocol contains {planned_images}")
+        counts = Counter(label for label, seed in baseline["pairs"])
+        if (not labels or len({seed for label, seed in baseline["pairs"]}) != required_images
+                or required_images % len(labels)
+                or set(counts.values()) != {required_images // len(labels)}):
+            raise ValueError("Require balanced test classes and unique paired seeds")
+
+    ref_manifest = json.loads(
+        (reference / "reference_manifest.json").read_text()
+    )
+    if sorted(ref_manifest["settings"]["labels"]) != labels:
+        raise ValueError("Real reference classes differ from this run")
+
+    real_files = [
+        reference / item["file"]
+        for item in ref_manifest["inventory"]
+    ]
+    if len(real_files) < 2:
+        raise ValueError("At least two real reference images are required")
+
+    if required_images is not None:
+        real_counts = Counter(item.get("label") for item in ref_manifest["inventory"])
+        if (len(real_files) != required_images or len(set(real_files)) != required_images
+                or real_counts != Counter(label for label, seed in baseline["pairs"])):
+            raise ValueError(f"Require exactly {required_images} class-balanced real reference images")
+        if any(not path.is_file() for path in real_files):
+            raise ValueError("Real reference images are missing")
+
+    # Collect valid saved images. Grids and unfinished PNGs are excluded.
+    snapshots = {}
+    if variant_names is None:
+        manifests = sorted(root.glob("*/manifest.json"),
+                           key=lambda p: (p.parent.name != "original", p.parent.name))
+    else:
+        variant_names = list(variant_names)
+        if (not variant_names or len(set(variant_names)) != len(variant_names)
+                or "original" not in variant_names
+                or any(not isinstance(name, str) or Path(name).name != name
+                       or name in {".", ".."} for name in variant_names)):
+            raise ValueError("Use unique variant folder names including original")
+        manifests = [root / name / "manifest.json" for name in variant_names]
+        missing = [str(path) for path in manifests if not path.is_file()]
+        if missing:
+            raise ValueError("Missing full-test strategy manifests: " + ", ".join(missing))
+
+    for path in manifests:
+        manifest = json.loads(path.read_text())
+        for key in ["config", "pairs", "shared_code_sha256", "runtime"]:
+            if manifest.get(key) != baseline.get(key):
+                raise ValueError(f"Mismatched {key}: {path.parent.name}")
+
+        files, counts = [], Counter()
+        size = manifest["config"]["image_size"]
+
+        for index, (label, seed) in enumerate(manifest["pairs"]):
+            image_path = path.parent / f"image_{index:04d}.png"
+            if not image_path.exists():
+                continue
+
+            try:
+                with Image.open(image_path) as image:
+                    if image.size != (size, size) or image.mode != "RGB":
+                        raise ValueError("Unexpected dimensions or colour mode")
+                    image.verify()
+            except (OSError, SyntaxError, ValueError) as exc:
+                print(f"Skipping invalid PNG: {image_path} ({exc})")
+                continue
+
+            files.append(image_path)
+            counts[label] += 1
+
+        if required_images is not None:
+            name = path.parent.name
+            if len(files) != required_images:
+                raise ValueError(f"{name}: require {required_images} valid test PNGs, found {len(files)}")
+            missing_tensors = [image_path.with_suffix(".pt") for image_path in files
+                               if not image_path.with_suffix(".pt").is_file()]
+            if missing_tensors:
+                raise ValueError(f"{name}: missing {len(missing_tensors)} FP32 test tensors")
+            samples = pd.read_csv(path.parent / "samples.csv")
+            expected = pd.DataFrame([(i, label, seed) for i, (label, seed)
+                                     in enumerate(baseline["pairs"])], columns=["index", "label", "seed"])
+            if not samples[["index", "label", "seed"]].equals(expected):
+                raise ValueError(f"{name}: incomplete or mismatched committed test sample order")
+        snapshots[path.parent.name] = (files, counts)
+
+    device = torch.device("cpu")
+    model = None
+    recipe = (
+        "clean-inception2048", "cpu", torch.__version__,
+        version("clean-fid"), version("torchvision"), version("pillow"),
+    )
+
+    def features(files, name):
+        nonlocal model
+
+        inventory = [
+            (str(p.resolve()), p.stat().st_size, p.stat().st_mtime_ns)
+            for p in files
+        ]
+        key = hashlib.sha256(
+            json.dumps([recipe, inventory]).encode()
+        ).hexdigest()
+        cache = output / f"{name}_features.npz"
+
+        if cache.exists():
+            with np.load(cache, allow_pickle=False) as saved:
+                if saved["key"].item() == key:
+                    print(f"Cached: {name}, {len(files)} images", flush=True)
+                    return saved["features"].copy()
+
+        if model is None:
+            model = build_feature_extractor(
+                "clean", device=device, use_dataparallel=False
+            )
+
+        print(f"Extracting: {name}, {len(files)} images", flush=True)
+        with torch.inference_mode():
+            values = fid.get_files_features(
+                [str(p) for p in files],
+                model=model,
+                num_workers=0,
+                batch_size=16,
+                device=device,
+                mode="clean",
+            )
+
+        if (
+            values.ndim != 2
+            or len(values) != len(files)
+            or not np.isfinite(values).all()
+        ):
+            raise ValueError(f"Invalid features: {name}")
+
+        temporary = cache.with_suffix(".tmp")
+        with temporary.open("wb") as handle:
+            np.savez_compressed(handle, key=key, features=values)
+        temporary.replace(cache)
+        return values
+
+    lpips_model = None
+    lpips_recipe = (
+        "lpips-alex-v0.1", "cpu", "float32", "saved-RGB-tensors-[-1,1]-no-resize",
+        torch.__version__, version("torchvision"), version("lpips"),
+    )
+
+    def paired_lpips_available(files, name):
+        nonlocal lpips_model
+
+        # Use the same available PNG indices as FID, paired by original index.
+        # Count only indices with BOTH saved FP32 tensors; never borrow validation scores.
+        pairs, inventory = [], []
+        for image_path in files:
+            index = int(image_path.stem.removeprefix("image_"))
+            reference_path = root / "original" / f"image_{index:04d}.pt"
+            variant_path = image_path.with_suffix(".pt")
+            if not reference_path.is_file() or not variant_path.is_file():
+                continue
+            pairs.append((index, reference_path, variant_path))
+            inventory.append((
+                index, baseline["pairs"][index],
+                [(str(p.resolve()), p.stat().st_size, p.stat().st_mtime_ns)
+                 for p in (reference_path, variant_path)],
+            ))
+
+        key = hashlib.sha256(json.dumps([
+            lpips_recipe, baseline["config"]["image_size"], inventory,
+        ]).encode()).hexdigest()
+        cache = output / f"{name}_paired_lpips.npz"
+        if cache.exists():
+            with np.load(cache, allow_pickle=False) as saved:
+                if saved["key"].item() == key:
+                    scores = saved["scores"].copy()
+                    if scores.shape != (len(pairs),) or not np.isfinite(scores).all():
+                        raise ValueError(f"Invalid cached paired LPIPS: {name}")
+                    print(f"Cached LPIPS: {name}, {len(scores)} pairs", flush=True)
+                    return scores
+
+        size = baseline["config"]["image_size"]
+
+        def load_tensor(path):
+            tensor = torch.load(path, map_location="cpu", weights_only=True)
+            if (
+                not isinstance(tensor, torch.Tensor)
+                or tensor.shape != (1, 3, size, size)
+                or tensor.dtype != torch.float32
+                or not torch.isfinite(tensor).all()
+                or tensor.min() < -1.00001 or tensor.max() > 1.00001
+            ):
+                raise ValueError(f"Invalid paired LPIPS tensor: {path}")
+            return tensor.clamp(-1, 1).contiguous()
+
+        scores = []
+        previous_threads = torch.get_num_threads()
+        try:
+            # Match the earlier full-test CPU evaluations and avoid oversubscription.
+            torch.set_num_threads(min(4, previous_threads))
+            if pairs and name != "original" and lpips_model is None:
+                import lpips
+                lpips_model = lpips.LPIPS(net="alex", version="0.1").cpu().eval()
+                lpips_model.requires_grad_(False)
+            with torch.inference_mode():
+                for start in range(0, len(pairs), 16):
+                    batch = pairs[start:start + 16]
+                    reference_batch = torch.cat([load_tensor(p) for _, p, _ in batch])
+                    if name == "original":
+                        # The baseline is compared with itself; still validate its tensors.
+                        scores.extend([0.0] * len(batch))
+                    else:
+                        variant_batch = torch.cat([load_tensor(p) for _, _, p in batch])
+                        values = lpips_model(reference_batch, variant_batch).reshape(-1).cpu().numpy()
+                        if values.shape != (len(batch),) or not np.isfinite(values).all():
+                            raise ValueError(f"Invalid paired LPIPS scores: {name}")
+                        scores.extend(map(float, values))
+                    if (start + len(batch)) % 512 == 0 or start + len(batch) == len(pairs):
+                        print(f"LPIPS: {name}, {start + len(batch)}/{len(pairs)} pairs", flush=True)
+        finally:
+            torch.set_num_threads(previous_threads)
+
+        scores = np.asarray(scores, dtype=np.float64)
+        temporary = cache.with_suffix(".tmp")
+        with temporary.open("wb") as handle:
+            np.savez_compressed(handle, key=key, scores=scores,
+                                indices=np.asarray([i for i, _, _ in pairs], dtype=np.int64))
+        temporary.replace(cache)
+        pd.DataFrame([
+            dict(index=i, label=baseline["pairs"][i][0], seed=baseline["pairs"][i][1],
+                 paired_lpips=float(value))
+            for (i, _, _), value in zip(pairs, scores)
+        ], columns=["index", "label", "seed", "paired_lpips"]).to_csv(
+            output / f"{name}_paired_lpips.csv", index=False
+        )
+        return scores
+
+    rows = []
+    try:
+        real_features = features(real_files, "real_reference")
+
+        for name, (files, counts) in snapshots.items():
+            n = len(files)
+            score = (
+                float(fid.fid_from_feats(features(files, name), real_features))
+                if n >= 2 else float("nan")
+            )
+            if n >= 2 and not np.isfinite(score):
+                raise ValueError(f"Nonfinite FID: {name}")
+
+            paired_scores = paired_lpips_available(files, name)
+            paired_count = len(paired_scores)
+            lpips_mean = float(paired_scores.mean()) if paired_count else float("nan")
+            lpips_std = float(paired_scores.std(ddof=1)) if paired_count > 1 else float("nan")
+            if paired_count < n:
+                print(f"{name}: LPIPS has {paired_count}/{n} pairs; matching tensors are missing", flush=True)
+
+            rows.append({
+                "variant": name,
+                "generated_images": n,
+                "real_images": len(real_files),
+                "fid_preliminary": score,
+                "lpips_mean": lpips_mean,
+                "lpips_std": lpips_std,  # Sample standard deviation across images (ddof=1).
+                "lpips_images": paired_count,
+                "min_images_per_class": min(counts.get(c, 0) for c in labels),
+                "max_images_per_class": max(counts.get(c, 0) for c in labels),
+                "images_complete": n == planned_images,
+            })
+
+            print(f"{name}: {n} images, FID = {score:.4f}, "
+                  f"paired LPIPS = {lpips_mean:.6f} +/- {lpips_std:.6f} "
+                  f"(n={paired_count})", flush=True)
+            pd.DataFrame(rows).to_csv(
+                output / "fid_preliminary.csv", index=False
+            )
+    finally:
+        del model, lpips_model
+
+    print("Saved:", output / "fid_preliminary.csv")
+    return pd.DataFrame(rows)
+
+
+def evaluate_full_test_update_metrics(run_root, reference_dir, *, expected_images=5000):
+    """Require complete paired test sets; export a dedicated full-test summary."""
+    run_root = Path(run_root).expanduser().resolve()
+    reference_dir = Path(reference_dir).expanduser().resolve()
+    names = ['original', 'member1_removal', 'member2_loop',
+             'member3_damped', 'member4_xsa_reuse']
+    result = preliminary_fid_available(run_root, reference_dir, split='test',
+        required_images=expected_images, variant_names=names)
+    if (result['variant'].tolist() != names
+            or not result['generated_images'].eq(expected_images).all()
+            or not result['lpips_images'].eq(expected_images).all()
+            or not result['real_images'].eq(expected_images).all()
+            or not result['images_complete'].all()
+            or not np.isfinite(result[['lpips_mean', 'lpips_std', 'fid_preliminary']]).all().all()):
+        raise ValueError('Incomplete or invalid full-test metric results')
+    baseline = json.loads((run_root / 'test/original/manifest.json').read_text())
+    pairs = baseline['pairs']
+    cache_root = run_root / 'preliminary_fid/test'
+    paired_frames = []
+    for name in names:
+        # Cache hits also export per-image data, even if an old CSV was removed.
+        with np.load(cache_root / f'{name}_paired_lpips.npz', allow_pickle=False) as saved:
+            indices, scores = saved['indices'].copy(), saved['scores'].copy()
+        if (not np.array_equal(indices, np.arange(expected_images))
+                or scores.shape != (expected_images,) or not np.isfinite(scores).all()):
+            raise ValueError(f'Invalid full-test paired LPIPS cache: {name}')
+        paired_frames.append(pd.DataFrame(dict(variant=name, index=indices,
+            label=[label for label, seed in pairs], seed=[seed for label, seed in pairs],
+            paired_lpips=scores)))
+    summary = result.rename(columns={'fid_preliminary': 'fid'}).copy()
+    summary.insert(1, 'split', 'test')
+    summary = summary[['variant', 'split', 'generated_images', 'lpips_images',
+                       'lpips_mean', 'lpips_std', 'fid', 'real_images',
+                       'min_images_per_class', 'max_images_per_class', 'images_complete']]
+    folder = run_root / 'test' / f'metrics_{expected_images}'
+    folder.mkdir(parents=True, exist_ok=True)
+    summary.to_csv(folder / 'summary.csv', index=False)
+    pd.concat(paired_frames, ignore_index=True).to_csv(folder / 'paired_metrics.csv', index=False)
+    reference_manifest = json.loads((reference_dir / 'reference_manifest.json').read_text())
+    metadata = dict(split='test', variants=names, images_per_variant=expected_images,
+        images_per_class=expected_images // len({label for label, seed in pairs}),
+        generation_config=baseline['config'], generation_code_sha256=baseline['shared_code_sha256'],
+        generation_runtime=baseline['runtime'],
+        lpips=dict(model='AlexNet', version='0.1', input='matched saved FP32 RGB tensors in [-1,1]',
+                   resize=False, device='cpu', batch_size=16, std_ddof=1,
+                   reference='same test index, class, initial noise and sampler seed in original'),
+        fid=dict(implementation='clean-fid', mode='clean', features='Inception-v3 2048',
+                 generated_images=expected_images, real_images=expected_images,
+                 input='manifest-listed image_NNNN.png, excluding grids',
+                 reference_dir=str(reference_dir), reference_settings=reference_manifest['settings'],
+                 std=None, interpretation='one pooled FID per strategy, not a mean or SD over images'))
+    (folder / 'evaluation.json').write_text(json.dumps(metadata, indent=2, allow_nan=False)+'\n')
+    print(f'Full-test evaluation complete: {expected_images:,} images for each of {len(names)} strategies.')
+    print('Summary:', folder / 'summary.csv')
+    print('Per-image LPIPS:', folder / 'paired_metrics.csv')
+    print('Settings:', folder / 'evaluation.json')
+    return summary
