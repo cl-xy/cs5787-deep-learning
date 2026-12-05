@@ -59,7 +59,7 @@ def main(argv=None):
             sub.add_argument("--removed", type=int, nargs="+", default=[4, 7],
                              help="Zero-based blocks frozen for every built-in method (no calibration)")
         elif name == "run":
-            sub.add_argument("--split", choices=["validation", "test", "fid"], default="validation")
+            sub.add_argument("--split", choices=["validation", "test", "fid"], default="test")
             sub.add_argument("--limit", type=int, help="Use at most N selected pairs")
             sub.add_argument("--stride", type=int, default=1,
                              help="Select every Nth split pair before applying --limit")
@@ -72,7 +72,7 @@ def main(argv=None):
             sub.add_argument("--method-config", help="JSON file passed to a custom method")
             sub.add_argument("--keep-checkpoint", action="store_true")
         else:
-            sub.add_argument("--split", choices=["validation", "test", "fid"], default="validation")
+            sub.add_argument("--split", choices=["validation", "test", "fid"], default="test")
             sub.add_argument("--names", nargs="+", required=True)
     for name in ["clip", "fid"]:
         sub = subs.add_parser(name, help=f"{name.upper()} metric on finished fid-split runs")
@@ -84,7 +84,7 @@ def main(argv=None):
             sub.add_argument("--reference", help="ADM ImageNet-256 reference .npz with mu/sigma")
     sub = subs.add_parser("extended", help="CLIP cosine scores and optional Clean-FID / TPIPS after evaluate")
     sub.add_argument("--output", required=True, help="Shared run directory")
-    sub.add_argument("--split", choices=["validation", "test", "fid"], default="validation")
+    sub.add_argument("--split", choices=["validation", "test", "fid"], default="test")
     sub.add_argument("--names", nargs="+", required=True)
     sub.add_argument("--fid-reference-dir", help="Folder of REAL images; enables Clean-FID")
     sub.add_argument("--fid-reference-description",
@@ -102,7 +102,7 @@ def main(argv=None):
     sub = subs.add_parser("fid-reference",
                           help="Build a real ImageNet FID reference folder for the generated classes")
     sub.add_argument("--output", required=True, help="Shared run directory")
-    sub.add_argument("--split", choices=["validation", "test", "fid"], default="validation",
+    sub.add_argument("--split", choices=["validation", "test", "fid"], default="test",
                      help="Generated split whose original manifest defines the classes")
     sub.add_argument("--reference-root", default="fid_references",
                      help="Parent folder for reference images (outside the run)")

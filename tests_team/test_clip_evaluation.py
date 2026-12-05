@@ -82,7 +82,7 @@ def test_report_exports_and_plots_clip_without_fid(tmp_path, monkeypatch, evalua
         tpips_factors=(), enable_clip=True, clip_batch_size=1)
     from team_pipeline import report as reporting
     ns = vars(reporting)
-    report = ns["load_report_data"](tmp_path)
+    report = ns["load_report_data"](tmp_path, "validation")
     exported = pd.read_csv(report["output"] / "report_summary.csv").set_index("variant")
     assert exported.loc["changed", "clip_image_text_cosine_mean"] == pytest.approx(0.)
     assert exported.loc["original", "clip_image_image_cosine_mean"] == pytest.approx(1.)
@@ -94,7 +94,7 @@ def test_report_exports_and_plots_clip_without_fid(tmp_path, monkeypatch, evalua
     metadata["generation_code_sha256"] = "wrong"
     metadata_path.write_text(json.dumps(metadata))
     with pytest.raises(ValueError, match="provenance"):
-        ns["load_report_data"](tmp_path)
+        ns["load_report_data"](tmp_path, "validation")
 
 
 def test_disabled_clip_does_not_load_model(tmp_path, monkeypatch, evaluation):
@@ -109,7 +109,7 @@ def test_disabled_clip_does_not_load_model(tmp_path, monkeypatch, evaluation):
 
 def test_cli_extended_enables_both_clip_scores_by_default(tmp_path, monkeypatch):
     from team_pipeline import cli
-    root = tmp_path / "validation"
+    root = tmp_path / "test"
     root.mkdir()
     saved_run(root)
     monkeypatch.setattr(extended_metrics, "load_clip", encoders)

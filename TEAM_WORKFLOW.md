@@ -35,8 +35,8 @@ changing pipeline code, restart and `prepare` a new output root.
 | Outputs | Same manifests, per-image CSVs, tensor images, PNG previews, summary CSV and comparison grid |
 
 This is a training-free experiment. No training dataset is required. Calibration
-selects candidate blocks; validation chooses method settings; test evaluates a
-frozen choice. If a member later adds training, it belongs inside their builder;
+selects candidate blocks; all experimental comparisons and selection now use test
+pairs. Results are exploratory because selection and evaluation share that split. If a member later adds training, it belongs inside their builder;
 sampling and evaluation still use the shared runner. Do not train on test inputs.
 The default protocol is a pilot, not sufficient for final FID claims.
 
@@ -50,13 +50,13 @@ The official source must be at the commit pinned in the protocol.
 python -m team_pipeline.cli prepare --output team_runs/pilot --device auto
 python -m team_pipeline.cli profile --output team_runs/pilot --remove-count 2
 
-python -m team_pipeline.cli run --output team_runs/pilot --split validation --method original --name original
-python -m team_pipeline.cli run --output team_runs/pilot --split validation --method removal --name member1_removal
-python -m team_pipeline.cli run --output team_runs/pilot --split validation --method loop --name member2_loop
-python -m team_pipeline.cli run --output team_runs/pilot --split validation --method damped --name member3_damped --alpha 0.5
-python -m team_pipeline.cli run --output team_runs/pilot --split validation --method xsa_reuse --name member4_xsa_reuse
+python -m team_pipeline.cli run --output team_runs/pilot --split test --method original --name original
+python -m team_pipeline.cli run --output team_runs/pilot --split test --method removal --name member1_removal
+python -m team_pipeline.cli run --output team_runs/pilot --split test --method loop --name member2_loop
+python -m team_pipeline.cli run --output team_runs/pilot --split test --method damped --name member3_damped --alpha 0.5
+python -m team_pipeline.cli run --output team_runs/pilot --split test --method xsa_reuse --name member4_xsa_reuse
 
-python -m team_pipeline.cli evaluate --output team_runs/pilot --split validation --names original member1_removal member2_loop member3_damped member4_xsa_reuse
+python -m team_pipeline.cli evaluate --output team_runs/pilot --split test --names original member1_removal member2_loop member3_damped member4_xsa_reuse
 ```
 
 To skip calibration and freeze explicit blocks instead of `profile`, run
@@ -70,9 +70,9 @@ AlexNet weights. Preparation records the resolved device and package versions.
 Use `--device cpu`, `--device mps` or `--device cuda:0` to select explicitly.
 
 For different damping settings, use different names (e.g. `member3_alpha025`).
-Choose settings using validation, then rerun baseline and the chosen methods with
-`--split test` and evaluate that split. The runner prevents seed overlap and
-changed input settings; the team must enforce the rule against tuning on test.
+Run baseline and comparison methods with `--split test` (now the default), then
+evaluate the same split. The runner prevents seed overlap and changed input settings.
+These test-set selection studies are not independent held-out evaluations.
 Changing the protocol, environment or device requires a new output root.
 Compare timing on the same hardware and software environment.
 
@@ -91,8 +91,8 @@ Optional extra metrics on a finished, evaluated split (`team_pipeline/extended_m
 ```bash
 pip install datasets clean-fid tpips "scipy<1.18"   # only the ones you enable
 huggingface-cli login   # account with access to the gated ILSVRC/imagenet-1k dataset
-python -m team_pipeline.cli fid-reference --output team_runs/pilot --split validation --images-per-class 50
-python -m team_pipeline.cli extended --output team_runs/pilot --split validation \
+python -m team_pipeline.cli fid-reference --output team_runs/pilot --split test --images-per-class 50
+python -m team_pipeline.cli extended --output team_runs/pilot --split test \
     --names original member1_removal member2_loop member3_damped member4_xsa_reuse \
     --fid-reference-dir fid_references/imagenet_validation_256_50pc_88_207_279_360_387_417_974_979 \
     --tpips-factors overall shape texture
@@ -137,7 +137,7 @@ FP32 weights and architecture compatible. A custom container should expose
 otherwise block counts assume a plain, once-per-block sequence.
 
 ```bash
-python -m team_pipeline.cli run --output team_runs/pilot --split validation --method team_pipeline.example_method:build_model --method-config team_pipeline/example_method.json --name custom_example
+python -m team_pipeline.cli run --output team_runs/pilot --split test --method team_pipeline.example_method:build_model --method-config team_pipeline/example_method.json --name custom_example
 ```
 
 The example settings are illustrative, not selected or validated. The manifest
@@ -211,7 +211,8 @@ after inspecting it, then rerun; no output is deleted automatically.
 ## Looped-block compression method (`loop_compression/`)
 
 Training-free looping of a middle window of DiT blocks (Chen et al., arXiv 2605.23872).
-Run order, all on validation until configs are frozen:
+Run order: sensitivity profiling uses calibration; selection and comparison use test.
+The legacy `validate` command name now runs the test-set study:
 `python -m loop_compression.sensitivity blocks|windows --output ROOT`, then
 `python -m loop_compression.drive validate|freeze --output ROOT`, then
 `python -m loop_compression.final test|timing|fid|report --output ROOT`.

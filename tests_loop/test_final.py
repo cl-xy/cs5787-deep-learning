@@ -211,3 +211,15 @@ def test_one_run_filling_two_roles_appears_once(tmp_path):
     assert names == ["d4_r1_loop", "d4_removal_best_window"]
     roles = {e["name"]: e["role"] for e in final.load_frozen(tmp_path, [4], extras=True)}
     assert roles["d4_removal_best_window"] == "strongest_removal"
+
+
+def test_load_frozen_preserves_test_selection_provenance(tmp_path):
+    payload = frozen_payload()
+    for group in payload.values():
+        for item in group.values():
+            if item is not None:
+                item['selection_lpips'] = item.pop('validation_lpips')
+                item['selection_split'] = 'test'
+    (tmp_path / 'frozen_configs.json').write_text(json.dumps(payload))
+    entries = final.load_frozen(tmp_path)
+    assert all(e['selection_split'] == 'test' and e['selection_lpips'] == 0.4 for e in entries)

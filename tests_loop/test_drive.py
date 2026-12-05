@@ -22,10 +22,10 @@ ENTRIES = [
 ]
 
 
-def test_selection_split_is_validation_only():
-    assert drive.check_split("validation") == "validation"
-    for split in ("test", "fid"):
-        with pytest.raises(ValueError, match="frozen"):
+def test_selection_split_is_test_only():
+    assert drive.check_split("test") == "test"
+    for split in ("validation", "fid"):
+        with pytest.raises(ValueError, match="test"):
             drive.check_split(split)
         with pytest.raises(ValueError):
             drive.run_command("out", ENTRIES[0], "cfg", split=split)
@@ -38,7 +38,7 @@ def test_run_commands_use_the_shared_runner(tmp_path):
     assert loop[1:4] == ["-m", "team_pipeline.cli", "run"]
     assert loop[loop.index("--method") + 1] == drive.METHOD
     assert loop[loop.index("--method-config") + 1] == str(tmp_path / "cfg" / "d2_r1_loop.json")
-    assert loop[loop.index("--split") + 1] == "validation" and loop[loop.index("--name") + 1] == "d2_r1_loop"
+    assert loop[loop.index("--split") + 1] == "test" and loop[loop.index("--name") + 1] == "d2_r1_loop"
     shared = drive.run_command("out", ENTRIES[-1], tmp_path / "cfg", limit=4, stride=2)
     assert shared[shared.index("--method") + 1] == "removal"
     assert shared[shared.index("--removed") + 1:shared.index("--removed") + 3] == ["5", "9"]
@@ -60,13 +60,13 @@ def prepare_run(tmp_path):
 
 def test_validate_runs_missing_variants_records_hashes_and_never_touches_other_splits(tmp_path, monkeypatch):
     out = prepare_run(tmp_path)
-    (out / "validation" / "d2_r2_loop").mkdir(parents=True)   # already finished: must be skipped
+    (out / "test" / "d2_r2_loop").mkdir(parents=True)   # already finished: must be skipped
     commands = []
 
     def fake_run(command, check):
         commands.append(command)
         name = command[command.index("--name") + 1]
-        (out / "validation" / name).mkdir(parents=True, exist_ok=True)
+        (out / "test" / name).mkdir(parents=True, exist_ok=True)
 
     evaluated = []
     monkeypatch.setattr(drive.subprocess, "run", fake_run)
@@ -75,9 +75,9 @@ def test_validate_runs_missing_variants_records_hashes_and_never_touches_other_s
     names = [c[c.index("--name") + 1] for c in commands]
     assert names == ["original"] + [e["name"] for e in ENTRIES if e["name"] != "d2_r2_loop"]
     assert len(names) == len(set(names))
-    assert all(c[c.index("--split") + 1] == "validation" for c in commands)
-    assert not any("test" in c or "fid" in c for c in commands)
-    log = json.loads((out / "validation" / "driver_log.json").read_text())
+    assert all(c[c.index("--split") + 1] == "test" for c in commands)
+    assert not any("validation" in c or "fid" in c for c in commands)
+    log = json.loads((out / "test" / "driver_log.json").read_text())
     loop = next(r for r in log if r["name"] == "d2_r1_loop")
     expected = hashlib.sha256((out / "profile/sensitivity/shortlist/d2_r1_loop.json").read_bytes()).hexdigest()
     assert loop["config_sha256"] == expected
@@ -93,7 +93,7 @@ def test_dry_run_changes_nothing(tmp_path, monkeypatch):
     out = prepare_run(tmp_path)
     monkeypatch.setattr(drive.subprocess, "run", lambda *a, **k: pytest.fail("must not run"))
     drive.main(["validate", "--output", str(out), "--dry-run"])
-    assert not (out / "validation").exists()
+    assert not (out / "test").exists()
 
 
 def test_paired_difference_bootstrap():
@@ -129,11 +129,13 @@ def synthetic_paired(lpips, noise=0.01, images=16, seed=0):
     return pd.concat(rows)
 
 
-def test_select_frozen_picks_by_validation_lpips_and_reports_honestly():
+def test_select_frozen_picks_by_test_lpips_and_reports_honestly():
     lpips = {"d2_r1_loop": 0.40, "d2_r1_naive_same_window": 0.60, "d2_r1_removal_same_window": 0.50,
              "d2_r2_loop": 0.45, "d2_removal_best_window": 0.46, "d2_removal_lowest_blocks": 0.55}
     frozen = drive.select_frozen(synthetic_results(lpips), synthetic_paired(lpips), ENTRIES)[2]
     assert frozen["loop"]["name"] == "d2_r1_loop"
+    assert frozen["loop"]["selection_split"] == "test"
+    assert frozen["loop"]["selection_lpips"] == 0.4
     assert frozen["strongest_removal"]["name"] == "d2_removal_best_window"
     assert frozen["naive_same_window"]["name"] == "d2_r1_naive_same_window"
     assert frozen["removal_same_window"]["name"] == "d2_r1_removal_same_window"
@@ -156,7 +158,7 @@ def test_select_frozen_picks_by_validation_lpips_and_reports_honestly():
 def test_freeze_writes_json_and_needs_both_arms(tmp_path):
     out = prepare_run(tmp_path)
     lpips = {e["name"]: 0.4 + 0.01 * i for i, e in enumerate(ENTRIES)}
-    root = out / "validation"
+    root = out / "test"
     root.mkdir()
     synthetic_results(lpips).to_csv(root / "results.csv", index=False)
     synthetic_paired(lpips).to_csv(root / "paired_metrics.csv", index=False)
@@ -180,7 +182,7 @@ def test_duplicate_configs_run_once_and_are_aliased(tmp_path, monkeypatch):
 
     def fake_run(command, check):
         commands.append(command)
-        (out / "validation" / command[command.index("--name") + 1]).mkdir(parents=True, exist_ok=True)
+        (out / "test" / command[command.index("--name") + 1]).mkdir(parents=True, exist_ok=True)
 
     evaluated = []
     monkeypatch.setattr(drive.subprocess, "run", fake_run)
@@ -188,7 +190,7 @@ def test_duplicate_configs_run_once_and_are_aliased(tmp_path, monkeypatch):
     drive.main(["validate", "--output", str(out)])
     ran = [c[c.index("--name") + 1] for c in commands]
     assert "d2_r2_dup" not in ran and ran.count("d2_r2_loop") == 1
-    assert (out / "validation" / "d2_r2_dup").resolve() == (out / "validation" / "d2_r2_loop").resolve()
-    log = json.loads((out / "validation" / "driver_log.json").read_text())
+    assert (out / "test" / "d2_r2_dup").resolve() == (out / "test" / "d2_r2_loop").resolve()
+    log = json.loads((out / "test" / "driver_log.json").read_text())
     assert dict(name="d2_r2_dup", alias_of="d2_r2_loop") in log
     assert "d2_r2_dup" in evaluated[0]
